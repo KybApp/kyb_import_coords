@@ -28,7 +28,24 @@ SOURCE_FILES = [
     os.path.join(PLUGIN_DIR, "dialog.py"),
     os.path.join(PLUGIN_DIR, "plugin.py"),
 ]
-LANGUAGES = ["ru", "en", "de", "fr", "es", "it", "zh", "kk"]
+LANGUAGES = [
+    "ru",
+    "en",
+    "de",
+    "fr",
+    "es",
+    "it",
+    "zh",
+    "kk",
+    "pt",
+    "ja",
+    "ko",
+    "pl",
+    "tr",
+    "nl",
+    "ro",
+    "hu",
+]
 
 
 def extract_from_ast(filepath):

@@ -205,12 +205,24 @@
       <translation>Risultato</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>Nuovo layer</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Layer esistente</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Nome layer:</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>Es.: punti_rilievo</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Layer:</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>La colonna selezionata contiene valori vuoti. Scegli un'altra colonna o modalità.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>Nessun layer compatibile disponibile</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@ Continuare l'importazione?</translation>
       <translation>Verifica il SRC</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>Nessun layer compatibile con la geometria selezionata.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>Nessun layer compatibile disponibile.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Layer selezionato non trovato. Aggiorna l'elenco e riprova.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>Il SRC del layer «{name}» ({authid}) differisce dal SRC di origine. Le coordinate potrebbero essere errate.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>Prima carica i dati dagli appunti o da un file</translation>
     </message>
@@ -633,6 +665,14 @@ Correggere i dati di origine e ricaricare.</translation>
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>Impossibile creare alcun oggetto</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>Nessun oggetto da aggiungere</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>Impossibile creare alcun oggetto da aggiungere</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@ Correggere i dati di origine e ricaricare.</translation>
     <message>
       <source>Полигон</source>
       <translation>Poligono</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>Multi-linea</translation>
     </message>
     <message>
       <source>Линия</source>

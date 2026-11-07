@@ -132,6 +132,7 @@ GSK-2011 and SK-42.</p>
 <ul>
 <li><strong>Point</strong> — each row is a separate point.</li>
 <li><strong>Line</strong> — one block is one line.</li>
+<li><strong>Multi-line</strong> — one block is one multi-line (several non-closed lines grouped into one feature).</li>
 <li><strong>Polygon</strong> — block is split into sub-polygons by repeating the first point.</li>
 <li><strong>Multipolygon</strong> — same as polygon, but all contours are stored in one feature.</li>
 </ul>
@@ -149,16 +150,39 @@ GSK-2011 and SK-42.</p>
 <p>Opens a dialog for map object colors/sizes and labels. See section 8 for details.</p>
 <hr />
 <h2>6. Result</h2>
+<h3>Layer type</h3>
+<p>Two radio buttons:</p>
+<ul>
+<li><strong>New layer</strong> (default) — a new layer is created in the project.</li>
+<li><strong>Existing layer</strong> — the imported features are added to an existing layer from the project.</li>
+</ul>
+<p>When <strong>New layer</strong> is selected, the layer name field is shown.
+When <strong>Existing layer</strong> is selected, a dropdown list of compatible layers from the project appears.</p>
 <h3>Layer name</h3>
-<p>Required field. If empty — on «Import» click a yellow warning appears
+<p>Required field for "New layer". If empty — on «Import» click a yellow warning appears
 under the field and a red border. As soon as you start typing — the highlight goes away.</p>
 <p>For a spatial file the output may be several layers: <code>&lt;name&gt; — points</code>, <code>&lt;name&gt; — lines</code>, <code>&lt;name&gt; — polygons</code>.</p>
+<h3>Compatible layers</h3>
+<p>When "Existing layer" is selected, only layers with compatible geometry are shown:</p>
+<ul>
+<li><strong>Point</strong> — Point layers only.</li>
+<li><strong>Line / MultiLine</strong> — LineString and MultiLineString layers.</li>
+<li><strong>Polygon / MultiPolygon</strong> — Polygon and MultiPolygon layers.</li>
+</ul>
+<p>Layers with a different CRS are marked with ⚠.</p>
+<p>If no compatible layers exist, the dropdown shows "No compatible layer available".
+Selecting it shows a red error bar.</p>
+<h3>CRS warning</h3>
+<p>If the selected existing layer has a different CRS than the source data, a red error bar appears with a warning.
+The import is blocked until you select a different layer or change the source CRS.</p>
 <h3>Save to file (GeoPackage)</h3>
 <p>If enabled — the result is written to <code>.gpkg</code>, and the layer loaded from
 the file (not a temporary one) is added to the project.</p>
 <h3>Vertex layer</h3>
 <p>If «Vertices at corners» or «Numbering» is enabled, a second layer
 <code>&lt;name&gt; — vertices</code> is created. Fields: <code>num</code>, <code>vertex</code>.</p>
+<h3>Zoom</h3>
+<p>When a new layer is created, the map canvas zooms to the new objects.</p>
 <hr />
 <h2>7. Preview table</h2>
 <p>One row — one vertex (for points — the point itself).</p>

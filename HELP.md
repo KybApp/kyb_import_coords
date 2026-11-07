@@ -154,6 +154,7 @@ Opens a dialog for coordinate display settings:
 
 - **Point** — each row is a separate point.
 - **Line** — one block is one line.
+- **Multi-line** — one block is one multi-line (several non-closed lines grouped into one feature).
 - **Polygon** — block is split into sub-polygons by repeating the first point.
 - **Multipolygon** — same as polygon, but all contours are stored in one feature.
 
@@ -179,12 +180,40 @@ Opens a dialog for map object colors/sizes and labels. See section 8 for details
 
 ## 6. Result
 
+### Layer type
+
+Two radio buttons:
+
+- **New layer** (default) — a new layer is created in the project.
+- **Existing layer** — the imported features are added to an existing layer from the project.
+
+When **New layer** is selected, the layer name field is shown.
+When **Existing layer** is selected, a dropdown list of compatible layers from the project appears.
+
 ### Layer name
 
-Required field. If empty — on «Import» click a yellow warning appears
+Required field for "New layer". If empty — on «Import» click a yellow warning appears
 under the field and a red border. As soon as you start typing — the highlight goes away.
 
 For a spatial file the output may be several layers: `<name> — points`, `<name> — lines`, `<name> — polygons`.
+
+### Compatible layers
+
+When "Existing layer" is selected, only layers with compatible geometry are shown:
+
+- **Point** — Point layers only.
+- **Line / MultiLine** — LineString and MultiLineString layers.
+- **Polygon / MultiPolygon** — Polygon and MultiPolygon layers.
+
+Layers with a different CRS are marked with ⚠.
+
+If no compatible layers exist, the dropdown shows "No compatible layer available".
+Selecting it shows a red error bar.
+
+### CRS warning
+
+If the selected existing layer has a different CRS than the source data, a red error bar appears with a warning.
+The import is blocked until you select a different layer or change the source CRS.
 
 ### Save to file (GeoPackage)
 
@@ -195,6 +224,10 @@ the file (not a temporary one) is added to the project.
 
 If «Vertices at corners» or «Numbering» is enabled, a second layer
 `<name> — vertices` is created. Fields: `num`, `vertex`.
+
+### Zoom
+
+When a new layer is created, the map canvas zooms to the new objects.
 
 ---
 

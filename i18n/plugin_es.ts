@@ -205,12 +205,24 @@
       <translation>Resultado</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>Nueva capa</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Capa existente</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Nombre de capa:</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>Ej.: puntos_levantamiento</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Capa:</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>La columna seleccionada contiene valores vacíos. Elija otra columna o modo.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>No hay capa compatible disponible</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@ Puede que el SRC seleccionado no sea adecuado.
       <translation>Compruebe el SRC</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>No hay capas compatibles con la geometría seleccionada.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>No hay capa compatible disponible.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Capa seleccionada no encontrada. Actualice la lista e intente de nuevo.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>El SRC de la capa «{name}» ({authid}) difiere del SRC de origen. Las coordenadas pueden ser incorrectas.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>Primero cargue datos del portapapeles o un archivo</translation>
     </message>
@@ -633,6 +665,14 @@ Corrija los datos de origen y vuelva a cargar.</translation>
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>No se pudo crear ningún objeto</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>No hay objetos para añadir</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>No se pudo construir ningún objeto para añadir</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@ Corrija los datos de origen y vuelva a cargar.</translation>
     <message>
       <source>Полигон</source>
       <translation>Polígono</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>Multi-línea</translation>
     </message>
     <message>
       <source>Линия</source>

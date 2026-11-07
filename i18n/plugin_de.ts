@@ -205,12 +205,24 @@
       <translation>Ergebnis</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>Neue Ebene</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Bestehende Ebene</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Layer-Name:</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>Z. B.: messpunkte</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Ebene:</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>Die ausgewählte Spalte enthält leere Werte. Wählen Sie eine andere Spalte oder einen anderen Modus.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>Keine kompatible Ebene verfügbar</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@ Import fortsetzen?</translation>
       <translation>KBS prüfen</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>Keine Ebenen kompatibel mit der ausgewählten Geometrie.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>Keine kompatible Ebene verfügbar.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Ausgewählte Ebene nicht gefunden. Liste aktualisieren und erneut wählen.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>KBS der Ebene «{name}» ({authid}) unterscheidet sich vom Quell-KBS. Koordinaten können falsch sein.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>Laden Sie zuerst Daten aus der Zwischenablage oder einer Datei</translation>
     </message>
@@ -633,6 +665,14 @@ Korrigieren Sie die Quelldaten und laden Sie erneut.</translation>
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>Es konnte kein Objekt erstellt werden</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>Keine Objekte zum Hinzufügen</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>Konnte kein Objekt zum Hinzufügen erstellen</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@ Korrigieren Sie die Quelldaten und laden Sie erneut.</translation>
     <message>
       <source>Полигон</source>
       <translation>Polygon</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>Multi-Linie</translation>
     </message>
     <message>
       <source>Линия</source>

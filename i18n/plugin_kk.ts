@@ -205,12 +205,24 @@
       <translation>Нәтиже</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>Жаңа қабат</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Бар қабат</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Қабат атауы:</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>Мысалы: survey_points</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Қабат:</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>Таңдалған бағанда бос мәндер бар. Басқа бағанды немесе режимді таңдаңыз.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>Сәйкес келетін қабат жоқ</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@
       <translation>КЖЖ-ны тексеріңіз</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>Таңдалған геометрияға сәйкес келетін қабаттар жоқ.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>Сәйкес келетін қабат жоқ.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Таңдалған қабат табылмады. Тізімді жаңартып, қайта таңдаңыз.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>«{name}» қабатының КЖЖ-ы ({authid}) бастапқы КЖЖ-дан ерекшеленеді. Координаттар дұрыс болмауы мүмкін.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>Алдымен деректерді алмасу буферінен немесе файлдан жүктеңіз</translation>
     </message>
@@ -633,6 +665,14 @@
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>Бірде-бір нысан құрылмады</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>Қосуға нысандар жоқ</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>Қосуға бірде-бір нысан құру мүмкін болмады</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@
     <message>
       <source>Полигон</source>
       <translation>Полигон</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>Мульти сызық</translation>
     </message>
     <message>
       <source>Линия</source>

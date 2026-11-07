@@ -205,12 +205,24 @@
       <translation>Result</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>New layer</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Existing layer</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Layer name:</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>E.g.: survey_points</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Layer:</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>The selected column contains empty values. Choose another column or mode.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>No compatible layer available</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@ Continue import?</translation>
       <translation>Check the CRS</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>No layers compatible with the selected geometry.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>No compatible layer available.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Selected layer not found. Refresh the list and try again.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>CRS of layer «{name}» ({authid}) differs from source CRS. Coordinates may be incorrect.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>First load data from clipboard or a file</translation>
     </message>
@@ -635,6 +667,14 @@ Fix the source data and reload.</translation>
       <translation>Could not build any feature</translation>
     </message>
     <message>
+      <source>Нет объектов для добавления</source>
+      <translation>No features to add</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>Could not build any feature to add</translation>
+    </message>
+    <message>
       <source>Ошибка сохранения</source>
       <translation>Save error</translation>
     </message>
@@ -685,7 +725,7 @@ Fix the source data and reload.</translation>
     <name>KYB</name>
     <message>
       <source>Многоконтурный полигон</source>
-      <translation>Multipolygon</translation>
+      <translation>MultiPolygon</translation>
     </message>
     <message>
       <source>Контур + заливка</source>
@@ -814,6 +854,10 @@ Fix the source data and reload.</translation>
     <message>
       <source>Полигон</source>
       <translation>Polygon</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>MultiLine</translation>
     </message>
     <message>
       <source>Линия</source>

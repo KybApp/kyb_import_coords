@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.18.0] - 2026-12-06
+### Added
+- New geometry type: **MultiLine** (several non-closed lines grouped into one feature).
+- "New layer" / "Existing layer" radio buttons in the Result block.
+- Import features into an existing project layer (compatible geometry filtered, missing fields auto-added).
+- Red error bar for invalid layer selection (no compatible layers, CRS mismatch).
+- "No compatible layer available" placeholder in the layer dropdown.
+- Auto-zoom to new objects when a new layer is created.
+- Localization expanded to 16 languages (added pt_BR, ja, ko, pl, tr, nl, ro, hu).
+
+## [0.17.0] - 2026-11-07
+### Added
+- Help button in the dialog (bottom-left) opens local `HELP.html` / `HELP_ru.html` based on QGIS locale.
+- Bilingual detailed documentation (English / Russian) with `build_help.py` to generate HTML.
+### Fixed
+- Changelog formatting in `metadata.txt` (`<br>` instead of literal `\n`).
+
 ## [0.16.4] - 2026-11-07
 ### Fixed
 - Copy in preview table: whole selection via context menu and Ctrl+C (row, rectangle, Ctrl+click)

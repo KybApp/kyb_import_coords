@@ -205,12 +205,24 @@
       <translation>结果</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>新图层</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>现有图层</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>图层名称：</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>例如：survey_points</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>图层：</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>所选列包含空值。请选择其他列或模式。</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>没有兼容的图层</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@
       <translation>检查坐标系</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>没有与所选几何兼容的图层。</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>没有兼容的图层。</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>未找到所选图层。请刷新列表后重试。</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>图层「{name}」的坐标系（{authid}）与源坐标系不同。坐标可能不正确。</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>请先从剪贴板或文件加载数据</translation>
     </message>
@@ -633,6 +665,14 @@
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>无法创建任何要素</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>没有可添加的要素</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>无法构建任何要添加的要素</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@
     <message>
       <source>Полигон</source>
       <translation>多边形</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>多段线</translation>
     </message>
     <message>
       <source>Линия</source>

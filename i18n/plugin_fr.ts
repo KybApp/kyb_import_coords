@@ -205,12 +205,24 @@
       <translation>Résultat</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>Nouvelle couche</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Couche existante</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Nom de la couche :</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>Ex. : points_leves</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Couche :</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>La colonne sélectionnée contient des valeurs vides. Choisissez une autre colonne ou un autre mode.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>Aucune couche compatible disponible</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@ Poursuivre l'import ?</translation>
       <translation>Vérifier le SCR</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>Aucune couche compatible avec la géométrie sélectionnée.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>Aucune couche compatible disponible.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Couche sélectionnée introuvable. Actualisez la liste et réessayez.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>Le SCR de la couche «{name}» ({authid}) diffère du SCR source. Les coordonnées peuvent être incorrectes.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>Chargez d'abord des données depuis le presse-papiers ou un fichier</translation>
     </message>
@@ -633,6 +665,14 @@ Corrigez les données source et rechargez.</translation>
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>Impossible de créer une entité</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>Aucune entité à ajouter</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>Impossible de créer une entité à ajouter</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@ Corrigez les données source et rechargez.</translation>
     <message>
       <source>Полигон</source>
       <translation>Polygone</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>Multi-ligne</translation>
     </message>
     <message>
       <source>Линия</source>

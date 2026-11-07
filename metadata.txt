@@ -9,6 +9,14 @@ name[es]=Importar datos espaciales
 name[it]=Importa dati spaziali
 name[zh]=空间数据导入
 name[kk]=Кеңістіктік деректерді импорттау
+name[pt_BR]=Importação de Dados Espaciais
+name[ja]=空間データインポート
+name[ko]=공간 데이터 가져오기
+name[pl]=Import danych przestrzennych
+name[tr]=Mekânsal Veri İçe Aktarma
+name[nl]=Ruimtelijke Gegevens Importeren
+name[ro]=Import Date Spațiale
+name[hu]=Helyadatok Importálása
 
 ; --- Версии QGIS ---
 qgisMinimumVersion=3.28
@@ -24,9 +32,17 @@ description[es]=Importar y validar coordenadas de archivos de texto, Excel y esp
 description[it]=Importa e valida le coordinate da file di testo, Excel e file spaziali in layer vettoriali QGIS.
 description[zh]=将文本、Excel和空间文件中的坐标导入并校验到QGIS矢量图层中。
 description[kk]=Мәтіндік, Excel және кеңістіктік файлдардан координаттарды QGIS векторлық қабаттарына импорттау және тексеру.
+description[pt_BR]=Importar e validar coordenadas de arquivos de texto, Excel e espaciais para camadas vetoriais no QGIS.
+description[ja]=テキスト、Excel、空間ファイルからの座標をQGISベクターレイヤーにインポートして検証します。
+description[ko]=텍스트, Excel, 공간 파일에서 좌표를 QGIS 벡터 레이어로 가져와서 검증합니다.
+description[pl]=Importuj i waliduj współrzędne z plików tekstowych, Excel i przestrzennych do warstw wektorowych QGIS.
+description[tr]=Metin, Excel ve meânsal dosyalardan koordinatları QGIS vektör katmanlarına içe aktarın ve doğrulayın.
+description[nl]=Importeer en valideer coördinaten uit tekst-, Excel- en ruimtelijke bestanden in QGIS-vectorlagen.
+description[ro]=Importați și validați coordonate din fișiere text, Excel și spațiale în straturi vectoriale QGIS.
+description[hu]=Szöveges, Excel és térbeli fájlokból származó koordináták importálása és ellenőrzése QGIS vektorrétegekbe.
 
 ; --- Версия плагина ---
-version=0.16.4
+version=0.18.0
 
 ; --- Автор ---
 author=Shershavin D.
@@ -45,6 +61,14 @@ tags[es]=importar, coordenadas, csv, excel, shapefile, geojson, kml, área, vist
 tags[it]=importa, coordinate, csv, excel, shapefile, geojson, kml, area, anteprima, validazione
 tags[zh]=导入, 坐标, csv, excel, shapefile, geojson, kml, 面积, 预览, 校验
 tags[kk]=импорт, координаттар, csv, excel, shapefile, geojson, kml, аудан, алдын ала қарау, тексеру
+tags[pt_BR]=importar, coordenadas, csv, excel, shapefile, geojson, kml, área, visualização, validação
+tags[ja]=インポート, 座標, csv, excel, shapefile, geojson, kml, 面積, プレビュー, 検証
+tags[ko]=가져오기, 좌표, csv, excel, shapefile, geojson, kml, 면적, 미리보기, 검증
+tags[pl]=import, współrzędne, csv, excel, shapefile, geojson, kml, obszar, podgląd, walidacja
+tags[tr]=içe aktarma, koordinatlar, csv, excel, shapefile, geojson, kml, alan, önizleme, doğrulama
+tags[nl]=importeren, coördinaten, csv, excel, shapefile, geojson, kml, oppervlakte, voorvertoning, validatie
+tags[ro]=import, coordonate, csv, excel, shapefile, geojson, kml, arie, previzualizare, validare
+tags[hu]=importálás, koordináták, csv, excel, shapefile, geojson, kml, terület, előnézet, ellenőrzés
 
 ; --- Подробное описание ---
 about=Plugin for loading and previewing spatial data. Supports text files (CSV, TXT), Excel tables (XLS, XLSX, ODS), and GIS files (SHP, GeoJSON, KML, GPKG). Allows visual validation of coordinates, areas, and object configuration on a built-in map before importing into the project. Automatically detects coordinate systems, formats (decimal, DMS), and calculates metrics (area, perimeter, length).
@@ -56,9 +80,17 @@ about[es]=Complemento para cargar y previsualizar datos espaciales. Admite archi
 about[it]=Plugin per il caricamento e l'anteprima di dati spaziali. Supporta file di testo (CSV, TXT), tabelle Excel (XLS, XLSX, ODS) e file GIS (SHP, GeoJSON, KML, GPKG). Consente la validazione visiva di coordinate, aree e configurazione degli oggetti su una mappa integrata prima dell'importazione nel progetto. Rileva automaticamente i sistemi di coordinate, i formati (decimale, DMS) e calcola le metriche (area, perimetro, lunghezza).
 about[zh]=用于加载和预览空间数据的插件。支持文本文件 (CSV, TXT)、Excel 表格 (XLS, XLSX, ODS) 和 GIS 文件 (SHP, GeoJSON, KML, GPKG)。允许在导入项目之前在集成的 地图上对坐标、面积和对象配置进行可视化校验。自动检测坐标系统、格式（十进制、度分秒）并计算指标（面积、周长、长度）。
 about[kk]=Кеңістіктік деректерді жүктеуге және алдын ала қарауға арналған плагин. Мәтіндік файлдарды (CSV, TXT), Excel кестелерін (XLS, XLSX, ODS) және ГИС файлдарын (SHP, GeoJSON, KML, GPKG) қолдайды. Жобаға импорттау алдында кірістірілген картада координаттарды, аудандарды және нысандар конфигурациясын визуалды тексеруге мүмкіндік береді. Координат жүйелерін, форматтарын (ондық, ГМС) автоматты түрде анықтайды және метрикаларды (аудан, периметр, ұзындық) есептейді.
+about[pt_BR]=Plugin para carregar e pré-visualizar dados espaciais. Suporta arquivos de texto (CSV, TXT), planilhas Excel (XLS, XLSX, ODS) e arquivos GIS (SHP, GeoJSON, KML, GPKG). Permite validação visual de coordenadas, áreas e configuração de objetos em um mapa integrado antes de importar para o projeto. Detecta automaticamente sistemas de coordenadas, formatos (decimal, DMS) e calcula métricas (área, perímetro, comprimento).
+about[ja]=空間データの読み込みとプレビュー用のプラグイン。テキストファイル（CSV、TXT）、Excelテーブル（XLS、XLSX、ODS）、GISファイル（SHP、GeoJSON、KML、GPKG）をサポート。プロジェクトへのインポート前に、組み込みマップ上で座標、面積、オブジェクト構成の視覚的検証が可能です。座標系、フォーマット（10進数、DMS）を自動検出し、メトリクス（面積、周囲長、長さ）を計算します。
+about[ko]=공간 데이터를 로드하고 미리 보는 플러그인. 텍스트 파일(CSV, TXT), Excel 테이블(XLS, XLSX, ODS), GIS 파일(SHP, GeoJSON, KML, GPKG)을 지원합니다. 프로젝트에 가져오기 전에 내장 지도에서 좌표, 면적 및 객체 구성의 시각적 검증을 허용합니다. 좌표 시스템, 형식(10진수, DMS)을 자동으로 감지하고 메트릭(면적, 둘레, 길이)을 계산합니다.
+about[pl]=Wtyczka do ładowania i podglądu danych przestrzennych. Obsługuje pliki tekstowe (CSV, TXT), tabele Excel (XLS, XLSX, ODS) i pliki GIS (SHP, GeoJSON, KML, GPKG). Pozwala na wizualną walidację współrzędnych, obszarów i konfiguracji obiektów na wbudowanej mapie przed importem do projektu. Automatycznie wykrywa układy współrzędnych, formaty (dziesiętne, DMS) i oblicza metryki (obszar, obwód, długość).
+about[tr]=Mekânsal verileri yüklemek ve önizlemek için eklenti. Metin dosyalarını (CSV, TXT), Excel tablolarını (XLS, XLSX, ODS) ve GIS dosyalarını (SHP, GeoJSON, KML, GPKG) destekler. Projeye içe aktarmadan önce yerleşik haritada koordinatların, alanların ve nesne yapılandırmasının görsel doğrulamasına olanak tanır. Koordinat sistemlerini, formatları (ondalık, DMS) otomatik olarak algılar ve metrikleri (alan, çevre, uzunluk) hesaplar.
+about[nl]=Plugin voor het laden en voorvertonen van ruimtelijke gegevens. Ondersteunt tekstbestanden (CSV, TXT), Excel-tabellen (XLS, XLSX, ODS) en GIS-bestanden (SHP, GeoJSON, KML, GPKG). Staat toe voor visuele validatie van coördinaten, oppervlakten en objectconfiguratie op een ingebouwde kaart voordat ze in het project worden geïmporteerd. Detecteert automatisch coördinatenstelsels, formaten (decimaal, DMS) en berekent metrics (oppervlakte, omtrek, lengte).
+about[ro]=Plugin pentru încărcarea și previzualizarea datelor spațiale. Suportă fișiere text (CSV, TXT), tabele Excel (XLS, XLSX, ODS) și fișiere GIS (SHP, GeoJSON, KML, GPKG). Permite validarea vizuală a coordonatelor, ariilor și a configurației obiectelor pe o hartă integrată înainte de import în proiect. Detectează automat sistemele de coordonate, formatele (zecimal, DMS) și calculează metricile (arie, perimetru, lungime).
+about[hu]=Helyadatok betöltésére és előnézetére szolgáló bővítmény. Támogatja a szöveges fájlokat (CSV, TXT), Excel táblázatokat (XLS, XLSX, ODS) és GIS fájlokat (SHP, GeoJSON, KML, GPKG). Lehetővé teszi a koordináták, területek és objektumkonfigurációk vizuális ellenőrzését a beépített térképen az importálás előtt. Automatikus koordináta-rendszer, formátum (tizedes, DMS) felismerés és metrikák (terület, kerület, hossz) számítás.
 
 ; --- История версий ---
-changelog=<b>0.16.4</b><br>- Copy in preview table: whole selection via context menu and Ctrl+C (row, rectangle, Ctrl+click).<br><br><b>0.16.3</b><br>- Critical: removed QCoreApplication.installTranslator (broke QGIS 4 / Qt6 UI). Translations via isolated tr().<br>- Removed DOCTYPE from .ts (QGIS 3.28 compatibility).<br><br><b>0.16.2</b><br>- Protection against XML bombs / XXE when parsing .ts.<br><br><b>0.16.1</b><br>- Load translations directly from .ts (no lrelease).<br><br><b>0.16.0</b><br>- Localization for 8 languages (ru, en, de, fr, es, it, zh, kk).
+changelog=<b>0.18.0</b><br>- New geometry type: MultiLine.<br>- "New layer" / "Existing layer" radio buttons in Result block.<br>- Import into existing project layer (geometry filtered, missing fields auto-added).<br>- Red error bar for invalid layer selection (no compatible layers, CRS mismatch).<br>- Auto-zoom to new objects on new layer creation.<br>- Localization expanded to 16 languages (added pt_BR, ja, ko, pl, tr, nl, ro, hu).<br><br><b>0.17.0</b><br>- Help button in the dialog (bottom-left).<br>- Bilingual HELP (EN/RU) with HTML generation.<br><br><b>0.16.4</b><br>- Copy in preview table: whole selection via context menu and Ctrl+C (row, rectangle, Ctrl+click).<br><br><b>0.16.3</b><br>- Critical: removed QCoreApplication.installTranslator (broke QGIS 4 / Qt6 UI). Translations via isolated tr().<br>- Removed DOCTYPE from .ts (QGIS 3.28 compatibility).<br><br><b>0.16.2</b><br>- Protection against XML bombs / XXE when parsing .ts.<br><br><b>0.16.1</b><br>- Load translations directly from .ts (no lrelease).<br><br><b>0.16.0</b><br>- Localization for 8 languages (ru, en, de, fr, es, it, zh, kk).
 
 ; --- Ссылки ---
 repository=https://github.com/KybApp/kyb_import_coords.git

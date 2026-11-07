@@ -89,4 +89,5 @@ class ImportCoordsPlugin:
 
     def run(self):
         dlg = ImportDialog(self.iface)
+        dlg._refresh_existing_layers()
         dlg.exec()

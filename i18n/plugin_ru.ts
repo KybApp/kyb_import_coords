@@ -205,12 +205,24 @@
       <translation>Результат</translation>
     </message>
     <message>
+      <source>Новый слой</source>
+      <translation>Новый слой</translation>
+    </message>
+    <message>
+      <source>Существующий слой</source>
+      <translation>Существующий слой</translation>
+    </message>
+    <message>
       <source>Имя слоя:</source>
       <translation>Имя слоя:</translation>
     </message>
     <message>
       <source>Например: точки_съёмки</source>
       <translation>Например: точки_съёмки</translation>
+    </message>
+    <message>
+      <source>Слой:</source>
+      <translation>Слой:</translation>
     </message>
     <message>
       <source>Введите имя слоя — без него импорт невозможен.</source>
@@ -231,6 +243,10 @@
     <message>
       <source>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</source>
       <translation>В выбранной колонке есть пустые значения. Выберите другую колонку или режим.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует</source>
+      <translation>Подходящий слой отсутствует</translation>
     </message>
     <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -577,6 +593,22 @@
       <translation>Проверьте систему координат</translation>
     </message>
     <message>
+      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
+      <translation>Нет слоёв, подходящих для выбранной геометрии.</translation>
+    </message>
+    <message>
+      <source>Подходящий слой отсутствует.</source>
+      <translation>Подходящий слой отсутствует.</translation>
+    </message>
+    <message>
+      <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
+      <translation>Выбранный слой не найден. Обновите список и выберите снова.</translation>
+    </message>
+    <message>
+      <source>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</source>
+      <translation>СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.</translation>
+    </message>
+    <message>
       <source>Сначала загрузи данные из буфера или файла</source>
       <translation>Сначала загрузи данные из буфера или файла</translation>
     </message>
@@ -633,6 +665,14 @@
     <message>
       <source>Не удалось построить ни одного объекта</source>
       <translation>Не удалось построить ни одного объекта</translation>
+    </message>
+    <message>
+      <source>Нет объектов для добавления</source>
+      <translation>Нет объектов для добавления</translation>
+    </message>
+    <message>
+      <source>Не удалось построить ни одного объекта для добавления</source>
+      <translation>Не удалось построить ни одного объекта для добавления</translation>
     </message>
     <message>
       <source>Ошибка сохранения</source>
@@ -814,6 +854,10 @@
     <message>
       <source>Полигон</source>
       <translation>Полигон</translation>
+    </message>
+    <message>
+      <source>Мультилиния</source>
+      <translation>Мультилиния</translation>
     </message>
     <message>
       <source>Линия</source>

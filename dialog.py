@@ -62,6 +62,7 @@ from qgis.PyQt.QtWidgets import (
     QMenu,
     QMessageBox,
     QPushButton,
+    QRadioButton,
     QSpinBox,
     QSplitter,
     QStackedWidget,
@@ -130,6 +131,7 @@ _QT_RIGHT_BUTTON = Qt.MouseButton.RightButton
 # ---------- QGIS-константы (scoped enums, QGIS 3.28+ / 4.x) ----------
 _QgsWkbTypesType_Point = QgsWkbTypes.Type.Point
 _QgsWkbTypesType_LineString = QgsWkbTypes.Type.LineString
+_QgsWkbTypesType_MultiLineString = QgsWkbTypes.Type.MultiLineString
 _QgsWkbTypesType_Polygon = QgsWkbTypes.Type.Polygon
 _QgsWkbTypesType_MultiPolygon = QgsWkbTypes.Type.MultiPolygon
 
@@ -160,7 +162,7 @@ DELIMS = {
 }
 
 ENCODINGS = ["UTF-8", "CP1251", "UTF-16"]
-GEOMS = ["Точка", "Линия", "Полигон", "Многоконтурный полигон"]
+GEOMS = ["Точка", "Линия", "Мультилиния", "Полигон", "Многоконтурный полигон"]
 ORDERS = ["Широта, Долгота", "Долгота, Широта"]
 AXES = ["Север, Восток", "Восток, Север"]
 POLY_STYLES = ["Контур", "Заливка", "Контур + заливка"]
@@ -169,12 +171,14 @@ VNUM_MODES = ["Авто (по объектам)", "Авто (сквозная)",
 GEOM_URI = {
     "Точка": "Point",
     "Линия": "LineString",
+    "Мультилиния": "MultiLineString",
     "Полигон": "Polygon",
     "Многоконтурный полигон": "MultiPolygon",
 }
 GEOM_WKB = {
     "Точка": _QgsWkbTypesType_Point,
     "Линия": _QgsWkbTypesType_LineString,
+    "Мультилиния": _QgsWkbTypesType_MultiLineString,
     "Полигон": _QgsWkbTypesType_Polygon,
     "Многоконтурный полигон": _QgsWkbTypesType_MultiPolygon,
 }
@@ -210,6 +214,7 @@ ERROR_STYLE_QLE = "QLineEdit { border: 2px solid #cc0000; background: #fff5f5; }
 ERROR_STYLE_FRAME = (
     "QFrame#crs_frame { border: 2px solid #cc0000; border-radius: 3px; }"
 )
+ERROR_STYLE_COMBO = "QComboBox { border: 2px solid #cc0000; background: #fff5f5; }"
 
 
 # ============================================================
@@ -1770,11 +1775,25 @@ class ImportDialog(QDialog):
     # Блок «Результат»
     # --------------------------------------------------------
     def _block_result(self):
-        """Имя слоя и опция сохранения в GeoPackage + плашка про имя."""
+        """Имя слоя / выбор существующего слоя и опция сохранения в GeoPackage + плашка про имя."""
         ctx = "ImportDialog"
         box = QGroupBox(tr(ctx, "Результат"))
         lay = QVBoxLayout(box)
 
+        # Радиокнопки: Новый слой / Существующий слой
+        row_target = QHBoxLayout()
+        self.rb_new_layer = QRadioButton(tr(ctx, "Новый слой"))
+        self.rb_new_layer.setChecked(True)
+        self.rb_new_layer.toggled.connect(self._on_layer_target_toggled)
+        row_target.addWidget(self.rb_new_layer)
+
+        self.rb_existing_layer = QRadioButton(tr(ctx, "Существующий слой"))
+        self.rb_existing_layer.toggled.connect(self._on_layer_target_toggled)
+        row_target.addWidget(self.rb_existing_layer)
+        row_target.addStretch(1)
+        lay.addLayout(row_target)
+
+        # Имя нового слоя
         row_name = QHBoxLayout()
         row_name.addWidget(QLabel(tr(ctx, "Имя слоя:")))
         self.layer_name_edit = QLineEdit()
@@ -1782,6 +1801,23 @@ class ImportDialog(QDialog):
         self.layer_name_edit.textChanged.connect(self._on_layer_name_changed)
         row_name.addWidget(self.layer_name_edit, 1)
         lay.addLayout(row_name)
+
+        # Выбор существующего слоя
+        self.lbl_existing_layer = QLabel(tr(ctx, "Слой:"))
+        self.layer_combo = QComboBox()
+        self.layer_combo.setEditable(False)
+        self.layer_combo.setMinimumWidth(150)
+        self.layer_combo.currentIndexChanged.connect(self._on_existing_layer_changed)
+        row_existing = QHBoxLayout()
+        row_existing.addWidget(self.lbl_existing_layer)
+        row_existing.addWidget(self.layer_combo, 1)
+        row_existing.addStretch(1)
+
+        self.layer_combo_frame = QFrame()
+        self.layer_combo_frame.setFrameShape(QFrame.Shape.NoFrame)
+        self.layer_combo_frame.setLayout(row_existing)
+        self.layer_combo_frame.setVisible(False)
+        lay.addWidget(self.layer_combo_frame)
 
         # Inline-плашка про имя. Скрыта по умолчанию.
         self.name_warning = QLabel(
@@ -1791,6 +1827,13 @@ class ImportDialog(QDialog):
         self.name_warning.setWordWrap(True)
         self.name_warning.setVisible(False)
         lay.addWidget(self.name_warning)
+
+        # Inline-плашка про ошибку существующего слоя. Скрыта по умолчанию.
+        self.existing_layer_warning = QLabel()
+        self.existing_layer_warning.setObjectName("warning_label")
+        self.existing_layer_warning.setWordWrap(True)
+        self.existing_layer_warning.setVisible(False)
+        lay.addWidget(self.existing_layer_warning)
 
         row_save = QHBoxLayout()
         self.cb_save_file = QCheckBox(tr(ctx, "Сохранить в файл (GeoPackage):"))
@@ -1924,6 +1967,7 @@ class ImportDialog(QDialog):
     def _on_geom_changed(self):
         """Смена типа геометрии → обновить видимость опций и превью."""
         self._update_options_visibility()
+        self._refresh_existing_layers()
         self._update_map_preview()
 
     def _on_crs_changed(self):
@@ -1939,13 +1983,100 @@ class ImportDialog(QDialog):
     def _on_layer_name_changed(self):
         """Ввод в поле имени: убрать красную подсветку и жёлтую плашку."""
         self.layer_name_edit.setStyleSheet("")
-        if self.layer_name_edit.text().strip():
-            self.name_warning.setVisible(False)
-            self._name_warn_shown = False
+
+    def _on_layer_target_toggled(self):
+        """Переключение «Новый слой» / «Существующий слой»."""
+        new_active = self.rb_new_layer.isChecked()
+        self.layer_name_edit.setEnabled(new_active)
+        self.layer_combo_frame.setVisible(not new_active)
+        self._clear_layer_name_error()
+        self._clear_existing_layer_error()
+
+    def _on_existing_layer_changed(self):
+        """Выбор существующего слоя из комбобокса."""
+        pass
+
+    def _refresh_existing_layers(self):
+        """Обновляет список существующих слоёв в комбобоксе.
+
+        Показывает только слои, совместимые с текущим типом геометрии.
+        Если подходящих слоёв нет — показывает текст-заглушку.
+        """
+        ctx = "ImportDialog"
+        geom_key = _geom_key(self.geom_combo.currentText())
+        wkb = GEOM_WKB[geom_key]
+
+        self.layer_combo.blockSignals(True)
+        self.layer_combo.clear()
+
+        project = QgsProject.instance()
+        all_layers = project.mapLayers().values()
+
+        compatible_layers = []
+        for layer in all_layers:
+            if not isinstance(layer, QgsVectorLayer):
+                continue
+
+            layer_wkb = layer.wkbType()
+            if not self._geom_compatible(wkb, layer_wkb):
+                continue
+
+            compatible_layers.append(layer)
+
+        if not compatible_layers:
+            self.layer_combo.addItem(tr(ctx, "Подходящий слой отсутствует"), None)
+        else:
+            for layer in compatible_layers:
+                layer_crs = layer.crs()
+                display_name = layer.name()
+                # Помечаем слои с несовпадающей СК
+                if not layer_crs.authid() == self.crs_widget.crs().authid():
+                    display_name += f" ⚠ ({layer_crs.authid()})"
+                self.layer_combo.addItem(display_name, layer.id())
+
+        self.layer_combo.blockSignals(False)
+        self._clear_existing_layer_error()
+
+    @staticmethod
+    def _geom_compatible(import_wkb, layer_wkb):
+        """Проверяет, совместим ли тип геометрии слоя с импортируемым типом.
+
+        Совместимость:
+          Point           → Point
+          LineString      → LineString, MultiLineString
+          MultiLineString → LineString, MultiLineString
+          Polygon         → Polygon, MultiPolygon
+          MultiPolygon    → Polygon, MultiPolygon
+        """
+        if import_wkb == layer_wkb:
+            return True
+
+        # LineString <-> MultiLineString
+        line_types = {_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString}
+        if import_wkb in line_types and layer_wkb in line_types:
+            return True
+
+        # Polygon <-> MultiPolygon
+        poly_types = {_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon}
+        if import_wkb in poly_types and layer_wkb in poly_types:
+            return True
+
+        return False
 
     def _clear_layer_name_error(self):
         """Снимает красную подсветку с поля имени слоя."""
         self.layer_name_edit.setStyleSheet("")
+
+    def _show_existing_layer_error(self, message):
+        """Показывает плашку про ошибку существующего слоя."""
+        self.existing_layer_warning.setText(message)
+        self.existing_layer_warning.setVisible(True)
+        self.layer_combo.setStyleSheet(ERROR_STYLE_COMBO)
+
+    def _clear_existing_layer_error(self):
+        """Снимает красную подсветку с комбобокса существующего слоя."""
+        self.existing_layer_warning.setVisible(False)
+        self.layer_combo.setStyleSheet("")
 
     def _clear_crs_error(self):
         """Снимает красную подсветку с блока выбора СК."""
@@ -2071,6 +2202,7 @@ class ImportDialog(QDialog):
             self.cb_vertices.setVisible(not is_point)
             self.cb_numbering.setVisible(True)
             self._update_axis_visibility()
+            self._refresh_existing_layers()
 
     def _update_axis_visibility(self):
         """Показывает только нужный переключатель порядка координат.
@@ -2543,6 +2675,7 @@ class ImportDialog(QDialog):
         wkb = GEOM_WKB[geom_name]
         is_point = wkb == _QgsWkbTypesType_Point
         is_poly = wkb in (_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon)
+        is_line = wkb in (_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString)
         units = self._current_units()
 
         want_vertices = self.cb_vertices.isChecked() and not is_point
@@ -2556,7 +2689,7 @@ class ImportDialog(QDialog):
         if geoms:
             if is_point:
                 rb = self.rb_point
-            elif wkb == _QgsWkbTypesType_LineString:
+            elif is_line:
                 rb = self.rb_line
             else:
                 rb = self.rb_poly
@@ -2921,6 +3054,7 @@ class ImportDialog(QDialog):
         """
         geoms = []
         is_poly = wkb in (_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon)
+        is_line = wkb in (_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString)
 
         if wkb == _QgsWkbTypesType_Point:
             for block in parsed_blocks:
@@ -2942,7 +3076,7 @@ class ImportDialog(QDialog):
                 sub_groups = [pts_xyz]
 
             for pts in sub_groups:
-                if wkb == _QgsWkbTypesType_LineString and len(pts) < 2:
+                if is_line and len(pts) < 2:
                     continue
                 if is_poly and len(pts) < 3:
                     continue
@@ -2950,6 +3084,8 @@ class ImportDialog(QDialog):
                 ring = [QgsPointXY(x, y) for x, y, _ in pts]
                 if wkb == _QgsWkbTypesType_LineString:
                     g = QgsGeometry.fromPolylineXY(ring)
+                elif wkb == _QgsWkbTypesType_MultiLineString:
+                    g = QgsGeometry.fromMultiPolylineXY([ring])
                 elif wkb == _QgsWkbTypesType_Polygon:
                     g = QgsGeometry.fromPolygonXY([ring])
                 else:
@@ -4823,13 +4959,51 @@ class ImportDialog(QDialog):
     def on_import(self):
         """Собирает слой(и) и добавляет их в проект."""
         ctx = "ImportDialog"
-        # --- Имя слоя ---
-        layer_name = self.layer_name_edit.text().strip()
-        if not layer_name:
-            self.layer_name_edit.setStyleSheet(ERROR_STYLE_QLE)
-            self.layer_name_edit.setFocus()
-            self._show_name_warning()
-            return
+
+        # --- Выбор типа слоя ---
+        use_existing = not self.rb_new_layer.isChecked()
+        existing_layer = None
+        crs = self.crs_widget.crs()
+
+        if use_existing:
+            idx = self.layer_combo.currentIndex()
+            if idx < 0:
+                self._show_existing_layer_error(
+                    tr(ctx, "Нет слоёв, подходящих для выбранной геометрии.")
+                )
+                return
+            layer_id = self.layer_combo.itemData(idx)
+            if layer_id is None:
+                # Выбран текст-заглушка "Подходящий слой отсутствует"
+                self._show_existing_layer_error(tr(ctx, "Подходящий слой отсутствует."))
+                return
+            existing_layer = QgsProject.instance().mapLayer(layer_id)
+            if not existing_layer:
+                self._show_existing_layer_error(
+                    tr(
+                        ctx,
+                        "Выбранный слой не найден. Обновите список и выберите снова.",
+                    )
+                )
+                return
+            # Проверка СК: если не совпадает — показываем ошибку
+            existing_crs = existing_layer.crs()
+            if existing_crs.authid() != crs.authid():
+                self._show_existing_layer_error(
+                    tr(
+                        ctx,
+                        "СК слоя «{name}» ({authid}) отличается от исходной СК. Координаты могут быть некорректны.",
+                    ).format(name=existing_layer.name(), authid=existing_crs.authid())
+                )
+                return
+            layer_name = existing_layer.name()
+        else:
+            layer_name = self.layer_name_edit.text().strip()
+            if not layer_name:
+                self.layer_name_edit.setStyleSheet(ERROR_STYLE_QLE)
+                self.layer_name_edit.setFocus()
+                self._show_name_warning()
+                return
 
         # Пространственный вход — своя ветка импорта.
         if self._is_spatial_input:
@@ -4923,16 +5097,33 @@ class ImportDialog(QDialog):
         want_numbering = self.cb_numbering.isChecked()
         need_vertex_layer = (not is_point) and (want_vertices or want_numbering)
 
-        crs = self.crs_widget.crs()
-
-        main_layer = self._make_layer(uri_geom, crs, layer_name)
+        if existing_layer:
+            # Добавляем недостающие поля
+            self._ensure_layer_fields(existing_layer, uri_geom)
+            main_layer = existing_layer
+        else:
+            main_layer = self._make_layer(uri_geom, crs, layer_name)
         feats, vertex_points = self._build_features(main_layer, wkb, parsed_blocks)
         if not feats:
+            if existing_layer:
+                _msg_warning(
+                    self,
+                    tr(ctx, "Нет объектов для добавления"),
+                    tr(ctx, "Не удалось построить ни одного объекта для добавления"),
+                )
+                return
             _msg_warning(self, "Пусто", "Не удалось построить ни одного объекта")
             return
-        self._fill_layer(main_layer, feats)
 
-        final_main = main_layer
+        # --- Добавление фичей ---
+        if existing_layer:
+            prov = main_layer.dataProvider()
+            prov.addFeatures(feats)
+            main_layer.updateExtents()
+            final_main = main_layer
+        else:
+            self._fill_layer(main_layer, feats)
+            final_main = main_layer
 
         if save_to_file:
             ok, err = self._save_layer_to_gpkg(main_layer, save_path, layer_name)
@@ -4968,6 +5159,11 @@ class ImportDialog(QDialog):
             )
 
         QgsProject.instance().addMapLayer(final_main)
+
+        # --- Zoom к новым объектам ---
+        if not existing_layer and final_main.extent().isValid():
+            self.iface.mapCanvas().setExtent(final_main.extent())
+            self.iface.mapCanvas().refresh()
 
         # --- Слой вершин ---
         if need_vertex_layer and vertex_points:
@@ -5157,7 +5353,48 @@ class ImportDialog(QDialog):
             tr(ctx, "Импорт"),
             tr(ctx, "Добавлено слоёв: {count}").format(count=added),
         )
+        self._refresh_existing_layers()
         self.accept()
+
+    def _ensure_layer_fields(self, layer, uri_geom):
+        """Добавляет в слой недостающие поля для заданного типа геометрии.
+
+        Если поле уже есть — не трогает.
+        """
+        prov = layer.dataProvider()
+        existing_names = {f.name() for f in layer.fields()}
+
+        fields_to_add = []
+
+        if uri_geom in ("Polygon", "MultiPolygon"):
+            for fname, ftype in [
+                ("num", T_INT),
+                ("z", T_DOUBLE),
+                ("area_m2", T_DOUBLE),
+                ("area_ha", T_DOUBLE),
+                ("perimeter_m", T_DOUBLE),
+            ]:
+                if fname not in existing_names:
+                    fields_to_add.append(QgsField(fname, ftype))
+        elif uri_geom in ("LineString", "MultiLineString"):
+            for fname, ftype in [
+                ("num", T_INT),
+                ("z", T_DOUBLE),
+                ("length_m", T_DOUBLE),
+            ]:
+                if fname not in existing_names:
+                    fields_to_add.append(QgsField(fname, ftype))
+        else:
+            for fname, ftype in [
+                ("num", T_INT),
+                ("z", T_DOUBLE),
+            ]:
+                if fname not in existing_names:
+                    fields_to_add.append(QgsField(fname, ftype))
+
+        if fields_to_add:
+            prov.addAttributes(fields_to_add)
+            layer.updateFields()
 
     def _make_layer(self, uri_geom, crs, name, vertex_only=False):
         """Создаёт пустой memory-слой с нужными атрибутами.
@@ -5191,6 +5428,14 @@ class ImportDialog(QDialog):
                 ]
             )
         elif uri_geom == "LineString":
+            prov.addAttributes(
+                [
+                    QgsField("num", T_INT),
+                    QgsField("z", T_DOUBLE),
+                    QgsField("length_m", T_DOUBLE),
+                ]
+            )
+        elif uri_geom == "MultiLineString":
             prov.addAttributes(
                 [
                     QgsField("num", T_INT),
@@ -5271,7 +5516,7 @@ class ImportDialog(QDialog):
         global_vnum = 1
         is_point = wkb == _QgsWkbTypesType_Point
         is_poly = wkb in (_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon)
-        is_line = wkb == _QgsWkbTypesType_LineString
+        is_line = wkb in (_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString)
 
         for bi, block in enumerate(parsed_blocks):
             if not block:
@@ -5313,10 +5558,15 @@ class ImportDialog(QDialog):
                 local_vnum = 1
                 for ri, (x, y, row) in enumerate(block):
                     vnum_str = self._get_vertex_number(row, local_vnum, global_vnum)
+                    type_name = (
+                        tr("KYB", "Мультилиния")
+                        if wkb == _QgsWkbTypesType_MultiLineString
+                        else tr("KYB", "Линия")
+                    )
                     meta[(bi, ri)] = (
                         obj_num,
                         vnum_str,
-                        tr("KYB", "Линия"),
+                        type_name,
                     )
                     row_vnum[id(row)] = vnum_str
                     local_vnum += 1
@@ -5337,7 +5587,7 @@ class ImportDialog(QDialog):
         objects = []
         units = self._current_units()
         is_poly = wkb in (_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon)
-        is_line = wkb == _QgsWkbTypesType_LineString
+        is_line = wkb in (_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString)
 
         if wkb == _QgsWkbTypesType_Point:
             for block in parsed_blocks:
@@ -5369,8 +5619,10 @@ class ImportDialog(QDialog):
                     continue
 
                 ring = [QgsPointXY(x, y) for x, y, _ in pts]
-                if is_line:
+                if wkb == _QgsWkbTypesType_LineString:
                     geom = QgsGeometry.fromPolylineXY(ring)
+                elif wkb == _QgsWkbTypesType_MultiLineString:
+                    geom = QgsGeometry.fromMultiPolylineXY([ring])
                 elif is_poly:
                     geom = QgsGeometry.fromPolygonXY([ring])
                 else:
@@ -5401,7 +5653,7 @@ class ImportDialog(QDialog):
         meta, row_vnum = self._calculate_meta(parsed_blocks, wkb)
 
         is_poly = wkb in (_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon)
-        is_line = wkb == _QgsWkbTypesType_LineString
+        is_line = wkb in (_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString)
 
         if wkb == _QgsWkbTypesType_Point:
             for bi, block in enumerate(parsed_blocks):
@@ -5428,7 +5680,7 @@ class ImportDialog(QDialog):
                 sub_groups = [pts_xyz]
 
             for pts in sub_groups:
-                if wkb == _QgsWkbTypesType_LineString and len(pts) < 2:
+                if is_line and len(pts) < 2:
                     continue
                 if is_poly and len(pts) < 3:
                     continue
@@ -5436,6 +5688,8 @@ class ImportDialog(QDialog):
                 ring = [QgsPointXY(x, y) for x, y, _ in pts]
                 if wkb == _QgsWkbTypesType_LineString:
                     geom = QgsGeometry.fromPolylineXY(ring)
+                elif wkb == _QgsWkbTypesType_MultiLineString:
+                    geom = QgsGeometry.fromMultiPolylineXY([ring])
                 elif wkb == _QgsWkbTypesType_Polygon:
                     geom = QgsGeometry.fromPolygonXY([ring])
                 else:
