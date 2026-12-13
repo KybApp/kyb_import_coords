@@ -283,8 +283,8 @@ Lehet, hogy a forrás koordináta-rendszer hibás. Ellenőrizze.</translation>
       <translation>Fájl</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Minden támogatott (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Szöveges (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Térbeli (*.shp *.geojson *.json *.kml *.gpkg);;Minden fájl (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Minden támogatott (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Szöveges (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Térbeli (*.shp *.geojson *.json *.kml *.gpkg);;Archívumok (*.zip);;Minden fájl (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@ Lehetséges okok:
       <translation>Betöltött elemek: {total} (rétegek típus szerint: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Üres archívum</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>A(z) «{name}» archívum nem tartalmaz támogatott fájlt.
+
+Támogatott formátumok:
+  • Szöveges: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Térbeli: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>«{zip}» archívum / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>A(z) «{name}» fájl nem érvényes ZIP-archívum.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Az archívum nem olvasható:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Fájlok kiválasztása az archívumból</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>Az archívum {count} fájlt tartalmaz. Válassza ki a betöltendőket:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Összes kijelölése</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Összes kijelölés törlése</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Talán másik elválasztó</translation>
     </message>
@@ -455,6 +503,46 @@ Példák:
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Formátum: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>nincsenek kiválasztva a koordináta-oszlopok</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Koord.1 = {value} — nem szám</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Koord.2 = {value} — nem szám</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Koord.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Koord.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>nincs minden fok-perc-másodperc oszlop kiválasztva</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Koord.{n} = {value} — nem szám</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Koord.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Koord.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>ismeretlen koordináta-formátum</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@ Példák:
       <translation>→ Kerület/hossz, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Másolás</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Sor hozzáadása</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Sor törlése</translation>
+      <source>Копировать</source>
+      <translation>Másolás</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Sor hozzáadása fölé</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Sor hozzáadása alá</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Mozgatás felfelé</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Mozgatás lefelé</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Törlés</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Nem összefüggő sorok</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Nem összefüggő sorok nem törölhetők.
+
+Válasszon hézag nélkül egymást követő sorokat.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Nem összefüggő sorok nem mozgathatók.
+
+Válasszon hézag nélkül egymást követő sorokat.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@ Javítsa a forrásadatokat, és töltse be újra.</translation>
     <message>
       <source>Восток, Север</source>
       <translation>Kelet, Észak</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>perc = {value} (értéke &lt; 60 kell legyen)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>másodperc = {value} (értéke &lt; 60 kell legyen)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>vagy</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>nem tűnik fok-perc-másodperc formátumnak. Példa: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>a fok-perc-másodperc formátumban nem szám szerepel</translation>
     </message>
     <message>
       <source>Десятичные</source>

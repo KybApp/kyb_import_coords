@@ -283,8 +283,8 @@ Możliwe, że wybrano niewłaściwy układ źródłowy. Sprawdź wybór.</transl
       <translation>Plik</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Wszystkie obsługiwane (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Tekstowe (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Przestrzenne (*.shp *.geojson *.json *.kml *.gpkg);;Wszystkie pliki (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Wszystkie obsługiwane (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Tekstowe (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Przestrzenne (*.shp *.geojson *.json *.kml *.gpkg);;Archiwa (*.zip);;Wszystkie pliki (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@ Możliwe przyczyny:
       <translation>Wczytano obiektów: {total} (warstw według typów: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Puste archiwum</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>Archiwum «{name}» nie zawiera obsługiwanych plików.
+
+Obsługiwane formaty:
+  • Tekstowe: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Przestrzenne: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>archiwum «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Plik «{name}» nie jest poprawnym archiwum ZIP.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Nie udało się odczytać archiwum:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Wybór plików z archiwum</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>Archiwum zawiera {count} plików. Wybierz te, które chcesz wczytać:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Zaznacz wszystko</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Odznacz wszystko</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Być może inny separator</translation>
     </message>
@@ -455,6 +503,46 @@ Przykłady:
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Format: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>kolumny współrzędnych nie są wybrane</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Wsp.1 = {value} — to nie liczba</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Wsp.2 = {value} — to nie liczba</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Wsp.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Wsp.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>nie wszystkie kolumny GMS są wybrane</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Wsp.{n} = {value} — to nie liczba</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Wsp.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Wsp.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>nieznany format współrzędnych</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@ Przykłady:
       <translation>→ Obwód/długość, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Kopiuj</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Dodaj wiersz</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Usuń wiersz</translation>
+      <source>Копировать</source>
+      <translation>Kopiuj</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Dodaj wiersz powyżej</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Dodaj wiersz poniżej</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Przenieś w górę</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Przenieś w dół</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Usuń</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Nieprzylegające wiersze</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Nie można usunąć nieprzylegających wierszy.
+
+Wybierz wiersze następujące po sobie bez przerw.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Nie można przenieść nieprzylegających wierszy.
+
+Wybierz wiersze następujące po sobie bez przerw.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@ Popraw dane źródłowe i wczytaj ponownie.</translation>
     <message>
       <source>Восток, Север</source>
       <translation>Wschód, Północ</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>minuty = {value} (muszą być &lt; 60)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>sekundy = {value} (muszą być &lt; 60)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>lub</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>nie wygląda na GMS. Przykład: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>w GMS występuje wartość niebędąca liczbą</translation>
     </message>
     <message>
       <source>Десятичные</source>

@@ -283,8 +283,8 @@
       <translation>Файл</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@
       <translation>Загружено объектов: {total} (слоёв по типам: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Пустой архив</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>архив «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Файл «{name}» не является корректным ZIP-архивом.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Не удалось прочитать архив:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Выбор файлов из архива</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>В архиве {count} файлов. Выберите те, которые нужно загрузить:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Выбрать все</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Снять все</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Возможно, другой разделитель</translation>
     </message>
@@ -455,6 +503,46 @@
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Формат: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>не выбраны колонки координат</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Коорд.1 = {value} — не число</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Коорд.2 = {value} — не число</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Коорд.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Коорд.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>не все колонки ГМС выбраны</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Коорд.{n} = {value} — не число</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Коорд.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Коорд.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>неизвестный формат координат</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@
       <translation>→ Периметр/длина, м</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Копировать</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Добавить строку</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Удалить строку</translation>
+      <source>Копировать</source>
+      <translation>Копировать</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Добавить строку выше</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Добавить строку ниже</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Переместить вверх</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Переместить вниз</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Удалить</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Несмежные строки</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@
     <message>
       <source>Восток, Север</source>
       <translation>Восток, Север</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>минуты = {value} (должны быть &lt; 60)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>секунды = {value} (должны быть &lt; 60)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>или</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>не похоже на ГМС. Пример: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>не число внутри ГМС</translation>
     </message>
     <message>
       <source>Десятичные</source>

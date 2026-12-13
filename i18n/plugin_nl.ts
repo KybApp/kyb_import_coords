@@ -283,8 +283,8 @@ Mogelijk is het bron-CRS onjuist. Controleer de keuze.</translation>
       <translation>Bestand</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Alle ondersteunde (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Tekst (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Ruimtelijk (*.shp *.geojson *.json *.kml *.gpkg);;Alle bestanden (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Alle ondersteunde (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Tekst (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Ruimtelijk (*.shp *.geojson *.json *.kml *.gpkg);;Archieven (*.zip);;Alle bestanden (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@ Mogelijke oorzaken:
       <translation>Geladen objecten: {total} (lagen per type: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Leeg archief</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>Het archief «{name}» bevat geen ondersteunde bestanden.
+
+Ondersteunde formaten:
+  • Tekst: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Ruimtelijk: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>archief «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Bestand «{name}» is geen geldig ZIP-archief.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Archief kon niet worden gelezen:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Bestanden uit archief selecteren</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>Het archief bevat {count} bestanden. Selecteer degene die u wilt laden:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Alles selecteren</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Alles deselecteren</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Mogelijk een ander scheidingsteken</translation>
     </message>
@@ -455,6 +503,46 @@ Voorbeelden:
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Formaat: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>coördinaatkolommen zijn niet geselecteerd</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Coörd.1 = {value} — geen getal</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Coörd.2 = {value} — geen getal</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Coörd.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Coörd.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>niet alle GMS-kolommen zijn geselecteerd</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Coörd.{n} = {value} — geen getal</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Coörd.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Coörd.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>onbekend coördinatenformaat</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@ Voorbeelden:
       <translation>→ Omtrek/lengte, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Kopiëren</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Rij toevoegen</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Rij verwijderen</translation>
+      <source>Копировать</source>
+      <translation>Kopiëren</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Rij erboven toevoegen</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Rij eronder toevoegen</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Omhoog verplaatsen</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Omlaag verplaatsen</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Verwijderen</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Niet-aaneengesloten rijen</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Niet-aaneengesloten rijen kunnen niet worden verwijderd.
+
+Selecteer rijen die zonder onderbreking op elkaar volgen.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Niet-aaneengesloten rijen kunnen niet worden verplaatst.
+
+Selecteer rijen die zonder onderbreking op elkaar volgen.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@ Corrigeer de brongegevens en laad opnieuw.</translation>
     <message>
       <source>Восток, Север</source>
       <translation>Oost, Noord</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>minuten = {value} (moeten &lt; 60 zijn)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>seconden = {value} (moeten &lt; 60 zijn)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>of</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>ziet er niet uit als GMS. Voorbeeld: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>geen getal binnen GMS</translation>
     </message>
     <message>
       <source>Десятичные</source>

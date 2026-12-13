@@ -92,6 +92,7 @@ except (ImportError, AttributeError):
 # ---------- QGIS: работа со слоями, геометрией, стилями ----------
 from qgis.core import (
     Qgis,
+    QgsApplication,
     QgsCoordinateReferenceSystem,
     QgsFeature,
     QgsField,
@@ -191,8 +192,6 @@ FMT_DECIMAL = "decimal"
 FMT_HMS_ONE = "hms_one"
 FMT_HMS_THREE = "hms_three"
 
-HMS_EXAMPLE = "55°43'28.05\"  или  55\t43\t28.05"
-
 # В Qt5 (QGIS 3.x) — QComboBox.AdjustToContents.
 # В Qt6 (QGIS 4.x) — QComboBox.SizeAdjustPolicy.AdjustToContents.
 # Пробуем новый путь, при неудаче — старый.
@@ -265,9 +264,9 @@ def _hms_to_dec(d, mi, s):
     Возвращает (значение, None) или (None, 'сообщение об ошибке').
     """
     if mi >= 60:
-        return None, f"минуты = {mi} (должны быть < 60)"
+        return None, tr("KYB", "минуты = {value} (должны быть < 60)").format(value=mi)
     if s >= 60:
-        return None, f"секунды = {s} (должны быть < 60)"
+        return None, tr("KYB", "секунды = {value} (должны быть < 60)").format(value=s)
     sign = -1 if d < 0 else 1
     return sign * (abs(d) + mi / 60.0 + s / 3600.0), None
 
@@ -281,12 +280,15 @@ def parse_hms_one(text):
     text = (text or "").strip()
     m = HMS_RE.match(text)
     if not m:
-        return None, f"не похоже на ГМС. Пример: {HMS_EXAMPLE}"
+        example = "55°43'28.05\"  " + tr("KYB", "или") + "  55\t43\t28.05"
+        return None, tr("KYB", "не похоже на ГМС. Пример: {example}").format(
+            example=example
+        )
     d = _num(m.group(1))
     mi = _num(m.group(2))
     s = _num(m.group(3))
     if d is None or mi is None or s is None:
-        return None, "не число внутри ГМС"
+        return None, tr("KYB", "не число внутри ГМС")
     return _hms_to_dec(d, mi, s)
 
 
@@ -553,6 +555,19 @@ def _msg_question(parent, title, text, buttons, default_button):
             b.setText(tr("KYB", "Нет"))
 
     return msg.exec()
+
+
+def _get_theme_icon(icon_name):
+    """Получает встроенную иконку QGIS по имени.
+
+    Совместимость:
+        QGIS 3.x — QgsApplication.getThemeIcon().
+        QGIS 4.x — QgsApplication.themeIcon().
+    """
+    try:
+        return QgsApplication.themeIcon(icon_name)
+    except AttributeError:
+        return QgsApplication.getThemeIcon(icon_name)
 
 
 class ColorButton(QPushButton):
@@ -3250,8 +3265,8 @@ class ImportDialog(QDialog):
         self.preview.setColumnCount(0)
         self.preview.blockSignals(False)
 
-        self.format_label.setText("Формат: —")
-        self.headers_label.setText("Заголовки: —")
+        self.format_label.setText(tr("ImportDialog", "Формат: —"))
+        self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
 
         self._clear_rubber()
         self._clear_temp_layer()
@@ -3306,8 +3321,8 @@ class ImportDialog(QDialog):
         self.preview.clear()
         self.preview.setRowCount(0)
         self.preview.setColumnCount(0)
-        self.format_label.setText("Формат: —")
-        self.headers_label.setText("Заголовки: —")
+        self.format_label.setText(tr("ImportDialog", "Формат: —"))
+        self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
 
         combos = [
             self.x_combo,
@@ -4132,8 +4147,8 @@ class ImportDialog(QDialog):
             self.preview.clear()
             self.preview.setRowCount(0)
             self.preview.setColumnCount(0)
-            self.format_label.setText("Формат: —")
-            self.headers_label.setText("Заголовки: —")
+            self.format_label.setText(tr("ImportDialog", "Формат: —"))
+            self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
             self._clear_rubber()
             self._clear_temp_layer()
             try:
@@ -4471,21 +4486,26 @@ class ImportDialog(QDialog):
         Возбуждает ValueError с понятным сообщением при любой проблеме.
         """
         fmt = self.detected_format
+        ctx = "ImportDialog"
 
         # --- Десятичные ---
         if fmt == FMT_DECIMAL:
             xi = self._col_index(self.x_combo)
             yi = self._col_index(self.y_combo)
             if xi < 0 or yi < 0:
-                raise ValueError("не выбраны колонки координат")
+                raise ValueError(tr(ctx, "не выбраны колонки координат"))
             r1 = self._cell(row, xi)
             r2 = self._cell(row, yi)
             v1 = _num(r1)
             v2 = _num(r2)
             if v1 is None:
-                raise ValueError(f"Коорд.1 = {r1!r} — не число")
+                raise ValueError(
+                    tr(ctx, "Коорд.1 = {value} — не число").format(value=r1)
+                )
             if v2 is None:
-                raise ValueError(f"Коорд.2 = {r2!r} — не число")
+                raise ValueError(
+                    tr(ctx, "Коорд.2 = {value} — не число").format(value=r2)
+                )
 
             units = self._current_units()
             if units == "degrees":
@@ -4506,15 +4526,19 @@ class ImportDialog(QDialog):
             i1 = self._col_index(self.c1_combo)
             i2 = self._col_index(self.c2_combo)
             if i1 < 0 or i2 < 0:
-                raise ValueError("не выбраны колонки координат")
+                raise ValueError(tr(ctx, "не выбраны колонки координат"))
             v1 = self._cell(row, i1)
             v2 = self._cell(row, i2)
             a, err = parse_hms_one(v1)
             if a is None:
-                raise ValueError(f"Коорд.1 = {v1!r}: {err}")
+                raise ValueError(
+                    tr(ctx, "Коорд.1 = {value}: {error}").format(value=v1, error=err)
+                )
             b, err = parse_hms_one(v2)
             if b is None:
-                raise ValueError(f"Коорд.2 = {v2!r}: {err}")
+                raise ValueError(
+                    tr(ctx, "Коорд.2 = {value}: {error}").format(value=v2, error=err)
+                )
             if _order_key(self.order_combo.currentText()).startswith("Широта"):
                 lat, lon = a, b
             else:
@@ -4532,25 +4556,29 @@ class ImportDialog(QDialog):
                 self._col_index(self.c2s),
             ]
             if any(c < 0 for c in cols):
-                raise ValueError("не все колонки ГМС выбраны")
+                raise ValueError(tr(ctx, "не все колонки ГМС выбраны"))
             vals = [self._cell(row, c) for c in cols]
             nums = [_num(v) for v in vals]
             for i, v in enumerate(vals):
                 if nums[i] is None:
-                    raise ValueError(f"Коорд.{i + 1} = {v!r} — не число")
+                    raise ValueError(
+                        tr(ctx, "Коорд.{n} = {value} — не число").format(
+                            n=i + 1, value=v
+                        )
+                    )
             a, err = _hms_to_dec(nums[0], nums[1], nums[2])
             if a is None:
-                raise ValueError(f"Коорд.1: {err}")
+                raise ValueError(tr(ctx, "Коорд.1: {error}").format(error=err))
             b, err = _hms_to_dec(nums[3], nums[4], nums[5])
             if b is None:
-                raise ValueError(f"Коорд.2: {err}")
+                raise ValueError(tr(ctx, "Коорд.2: {error}").format(error=err))
             if _order_key(self.order_combo.currentText()).startswith("Широта"):
                 lat, lon = a, b
             else:
                 lat, lon = b, a
             return lon, lat
 
-        raise ValueError("неизвестный формат координат")
+        raise ValueError(tr(ctx, "неизвестный формат координат"))
 
     def _display_values(self, east_or_lon, north_or_lat):
         """Приводит (east, north)/(lon, lat) к порядку отображения."""
@@ -5041,8 +5069,10 @@ class ImportDialog(QDialog):
 
         # --- Пустая таблица: только "Добавить строку" ---
         if not self.data_blocks:
-            act_add = menu.addAction(tr(ctx, "Добавить строку"))
-            act_add.setShortcut(tr(ctx, "Insert"))
+            act_add = menu.addAction(
+                _get_theme_icon("list-add"), tr(ctx, "Добавить строку")
+            )
+            act_add.setShortcut("Insert")
             chosen = menu.exec(self.preview.viewport().mapToGlobal(pos))
             if chosen == act_add:
                 self._preview_add_row_to_empty_table()
@@ -5074,21 +5104,29 @@ class ImportDialog(QDialog):
             contiguous, _, _ = self._preview_are_rows_contiguous(block_rows)
 
         # --- Пункты меню с иконками и горячими клавишами ---
-        act_copy = menu.addAction(tr(ctx, "Копировать"))
-        act_copy.setShortcut(tr(ctx, "Ctrl+C"))
+        act_copy = menu.addAction(_get_theme_icon("edit-copy"), tr(ctx, "Копировать"))
+        act_copy.setShortcut("Ctrl+C")
         menu.addSeparator()
-        act_add_above = menu.addAction(tr(ctx, "Добавить строку выше"))
-        act_add_above.setShortcut(tr(ctx, "Insert"))
-        act_add_below = menu.addAction(tr(ctx, "Добавить строку ниже"))
-        act_add_below.setShortcut(tr(ctx, "Ctrl+Insert"))
+        act_add_above = menu.addAction(
+            _get_theme_icon("list-add"), tr(ctx, "Добавить строку выше")
+        )
+        act_add_above.setShortcut("Insert")
+        act_add_below = menu.addAction(
+            _get_theme_icon("list-add"), tr(ctx, "Добавить строку ниже")
+        )
+        act_add_below.setShortcut("Ctrl+Insert")
         menu.addSeparator()
-        act_move_up = menu.addAction(tr(ctx, "Переместить вверх"))
-        act_move_up.setShortcut(tr(ctx, "Ctrl+Up"))
-        act_move_down = menu.addAction(tr(ctx, "Переместить вниз"))
-        act_move_down.setShortcut(tr(ctx, "Ctrl+Down"))
+        act_move_up = menu.addAction(
+            _get_theme_icon("go-up"), tr(ctx, "Переместить вверх")
+        )
+        act_move_up.setShortcut("Ctrl+Up")
+        act_move_down = menu.addAction(
+            _get_theme_icon("go-down"), tr(ctx, "Переместить вниз")
+        )
+        act_move_down.setShortcut("Ctrl+Down")
         menu.addSeparator()
-        act_del = menu.addAction(tr(ctx, "Удалить"))
-        act_del.setShortcut(tr(ctx, "Del"))
+        act_del = menu.addAction(_get_theme_icon("edit-delete"), tr(ctx, "Удалить"))
+        act_del.setShortcut("Del")
 
         # --- Включение/выключение пунктов ---
         act_copy.setEnabled(has_selection)
@@ -5649,7 +5687,11 @@ class ImportDialog(QDialog):
                     tr(ctx, "Не удалось построить ни одного объекта для добавления"),
                 )
                 return
-            _msg_warning(self, "Пусто", "Не удалось построить ни одного объекта")
+            _msg_warning(
+                self,
+                tr(ctx, "Пусто"),
+                tr(ctx, "Не удалось построить ни одного объекта"),
+            )
             return
 
         # --- Добавление фичей ---

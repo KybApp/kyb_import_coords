@@ -283,8 +283,8 @@ Este posibil ca SRC-ul sursă să fie greșit. Verificați.</translation>
       <translation>Fișier</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Toate cele acceptate (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Text (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Spațiale (*.shp *.geojson *.json *.kml *.gpkg);;Toate fișierele (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Toate cele acceptate (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Text (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Spațiale (*.shp *.geojson *.json *.kml *.gpkg);;Arhive (*.zip);;Toate fișierele (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@ Cauze posibile:
       <translation>Entități încărcate: {total} (straturi după tip: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Arhivă goală</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>Arhiva «{name}» nu conține fișiere acceptate.
+
+Formate acceptate:
+  • Text: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Spațiale: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>arhiva «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Fișierul «{name}» nu este o arhivă ZIP validă.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Nu s-a putut citi arhiva:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Selectarea fișierelor din arhivă</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>Arhiva conține {count} fișiere. Selectați-le pe cele de încărcat:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Selectează tot</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Deselectează tot</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Posibil alt separator</translation>
     </message>
@@ -455,6 +503,46 @@ Exemple:
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Format: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>coloanele de coordonate nu sunt selectate</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Coord.1 = {value} — nu este un număr</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Coord.2 = {value} — nu este un număr</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Coord.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Coord.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>nu toate coloanele GMS sunt selectate</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Coord.{n} = {value} — nu este un număr</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Coord.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Coord.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>format de coordonate necunoscut</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@ Exemple:
       <translation>→ Perimetru/lungime, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Copiere</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Adaugă rând</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Șterge rândul</translation>
+      <source>Копировать</source>
+      <translation>Copiere</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Adaugă rând deasupra</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Adaugă rând dedesubt</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Mută în sus</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Mută în jos</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Șterge</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Rânduri neadiacente</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Nu se pot șterge rânduri neadiacente.
+
+Selectați rânduri consecutive fără întreruperi.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Nu se pot muta rânduri neadiacente.
+
+Selectați rânduri consecutive fără întreruperi.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@ Corectați datele sursă și încărcați din nou.</translation>
     <message>
       <source>Восток, Север</source>
       <translation>Est, Nord</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>minute = {value} (trebuie să fie &lt; 60)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>secunde = {value} (trebuie să fie &lt; 60)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>sau</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>nu pare a fi GMS. Exemplu: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>nu este un număr în interiorul GMS</translation>
     </message>
     <message>
       <source>Десятичные</source>

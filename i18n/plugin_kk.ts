@@ -283,8 +283,8 @@
       <translation>Файл</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Барлық қолдау көрсетілетін (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Мәтіндік (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Кеңістіктік (*.shp *.geojson *.json *.kml *.gpkg);;Барлық файлдар (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Барлық қолдау көрсетілетін (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Мәтіндік (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Кеңістіктік (*.shp *.geojson *.json *.kml *.gpkg);;Мұрағаттар (*.zip);;Барлық файлдар (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@
       <translation>Жүктелген нысандар: {total} (түрлері бойынша қабаттар: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Бос мұрағат</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>«{name}» мұрағатында қолдау көрсетілетін файлдар жоқ.
+
+Қолдау көрсетілетін пішімдер:
+  • Мәтіндік: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Кеңістіктік: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>мұрағат «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>«{name}» файлы жарамды ZIP мұрағаты емес.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Мұрағатты оқу мүмкін болмады:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Мұрағаттан файлдарды таңдау</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>Мұрағатта {count} файл бар. Жүктеу керектерін таңдаңыз:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Барлығын таңдау</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Барлығын алу</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Басқа бөлгіш болуы мүмкін</translation>
     </message>
@@ -455,6 +503,46 @@
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Пішім: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>координата бағандары таңдалмаған</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Коорд.1 = {value} — сан емес</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Коорд.2 = {value} — сан емес</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Коорд.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Коорд.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>ГМС бағандарының барлығы таңдалмаған</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Коорд.{n} = {value} — сан емес</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Коорд.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Коорд.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>белгісіз координата пішімі</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@
       <translation>→ Периметр/ұзындық, м</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Көшіру</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Жол қосу</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Жолды жою</translation>
+      <source>Копировать</source>
+      <translation>Көшіру</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Жоғары жол қосу</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Төменге жол қосу</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Жоғары жылжыту</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Төмен жылжыту</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Жою</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Көршілес емес жолдар</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Көршілес емес жолдарды жою мүмкін емес.
+
+Үзіліссіз қатар тұрған жолдарды таңдаңыз.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Көршілес емес жолдарды жылжыту мүмкін емес.
+
+Үзіліссіз қатар тұрған жолдарды таңдаңыз.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@
     <message>
       <source>Восток, Север</source>
       <translation>Шығыс, Солтүстік</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>минут = {value} (60-тан кіші болуы керек)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>секунд = {value} (60-тан кіші болуы керек)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>немесе</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>ГМС-ке ұқсамайды. Мысал: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>ГМС ішінде сан емес</translation>
     </message>
     <message>
       <source>Десятичные</source>

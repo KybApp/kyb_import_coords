@@ -283,8 +283,8 @@ Kaynak KRS yanlış olabilir. Lütfen kontrol edin.</translation>
       <translation>Dosya</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>Desteklenen tümü (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Metin (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Mekânsal (*.shp *.geojson *.json *.kml *.gpkg);;Tüm dosyalar (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>Desteklenen tümü (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Metin (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Mekânsal (*.shp *.geojson *.json *.kml *.gpkg);;Arşivler (*.zip);;Tüm dosyalar (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@ Olası nedenler:
       <translation>Yüklenen nesne: {total} (türe göre katman: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>Boş arşiv</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>«{name}» arşivinde desteklenen dosya yok.
+
+Desteklenen biçimler:
+  • Metin: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Mekânsal: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>arşiv «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>«{name}» dosyası geçerli bir ZIP arşivi değil.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Arşiv okunamadı:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>Arşivden dosya seçimi</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>Arşivde {count} dosya var. Yüklenecekleri seçin:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>Tümünü seç</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>Tümünü kaldır</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>Belki başka bir ayırıcı</translation>
     </message>
@@ -455,6 +503,46 @@ Her satırın bir nokta olduğu ve sütunların sayı içerdiği bir tablo bekle
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>Biçim: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>koordinat sütunları seçilmedi</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>Koord.1 = {value} — sayı değil</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>Koord.2 = {value} — sayı değil</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>Koord.1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>Koord.2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>tüm DMS sütunları seçilmedi</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>Koord.{n} = {value} — sayı değil</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>Koord.1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>Koord.2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>bilinmeyen koordinat biçimi</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@ Her satırın bir nokta olduğu ve sütunların sayı içerdiği bir tablo bekle
       <translation>→ Çevre/uzunluk, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>Kopyala</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>Satır ekle</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>Satırı sil</translation>
+      <source>Копировать</source>
+      <translation>Kopyala</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>Yukarıya satır ekle</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>Aşağıya satır ekle</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>Yukarı taşı</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>Aşağı taşı</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>Sil</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>Bitişik olmayan satırlar</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Bitişik olmayan satırlar silinemez.
+
+Kesintisiz ardışık satırları seçin.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>Bitişik olmayan satırlar taşınamaz.
+
+Kesintisiz ardışık satırları seçin.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@ Kaynak verileri düzeltip yeniden yükleyin.</translation>
     <message>
       <source>Восток, Север</source>
       <translation>Doğu, Kuzey</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>dakika = {value} (&lt; 60 olmalı)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>saniye = {value} (&lt; 60 olmalı)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>veya</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>DMS gibi görünmüyor. Örnek: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>DMS içinde sayı olmayan değer var</translation>
     </message>
     <message>
       <source>Десятичные</source>

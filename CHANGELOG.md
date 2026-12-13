@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.1] - 2026-12-14
+### Fixed
+- Translations: ZIP archive dialog, preview table context menu, coordinate parsing errors and format/headers placeholders are now translated in all 16 languages.
+- Translations: hard-coded Russian strings replaced with `tr()` in `dialog.py` (format/headers labels, empty result warning, DMS parse errors).
+
+### Changed
+- `translations_data.py`: added 32 missing strings for all 15 non-Russian languages.
+- Regenerated `i18n/plugin_*.ts` via `build_i18n.py` — no unfinished messages left.
+
 ## [0.21.0] - 2026-12-13
 ### Added
 - ZIP archive support: load files from `.zip` archives with file selector dialog.

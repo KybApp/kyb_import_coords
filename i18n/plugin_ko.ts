@@ -283,8 +283,8 @@
       <translation>파일</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>지원되는 모든 형식 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;텍스트 (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;공간 데이터 (*.shp *.geojson *.json *.kml *.gpkg);;모든 파일 (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>지원되는 모든 형식 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;텍스트 (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;공간 데이터 (*.shp *.geojson *.json *.kml *.gpkg);;압축 파일 (*.zip);;모든 파일 (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>불러온 객체: {total} (유형별 레이어: {layers})</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>빈 압축 파일</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>«{name}» 압축 파일에 지원되는 파일이 없습니다.
+
+지원되는 형식:
+  • 텍스트: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • 공간 데이터: .shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>압축 파일 «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>«{name}» 파일은 올바른 ZIP 압축 파일이 아닙니다.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>압축 파일을 읽을 수 없습니다:
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>압축 파일에서 파일 선택</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>압축 파일에 {count}개의 파일이 있습니다. 불러올 파일을 선택하세요:</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>모두 선택</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>모두 선택 해제</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>다른 구분자일 수 있음</translation>
     </message>
@@ -455,6 +503,46 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>형식: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>좌표 열이 선택되지 않았습니다</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>좌표1 = {value} — 숫자가 아닙니다</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>좌표2 = {value} — 숫자가 아닙니다</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>좌표1 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>좌표2 = {value}: {error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>도분초 열이 모두 선택되지 않았습니다</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>좌표{n} = {value} — 숫자가 아닙니다</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>좌표1: {error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>좌표2: {error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>알 수 없는 좌표 형식</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>→ 둘레/길이, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>복사</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>행 추가</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>행 삭제</translation>
+      <source>Копировать</source>
+      <translation>복사</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>위에 행 추가</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>아래에 행 추가</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>위로 이동</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>아래로 이동</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>삭제</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>연속되지 않은 행</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>연속되지 않은 행은 삭제할 수 없습니다.
+
+끊김 없이 이어지는 행을 선택하세요.</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>연속되지 않은 행은 이동할 수 없습니다.
+
+끊김 없이 이어지는 행을 선택하세요.</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>Восток, Север</source>
       <translation>동, 북</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>분 = {value} (60 미만이어야 함)</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>초 = {value} (60 미만이어야 함)</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>또는</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>도분초 형식이 아닙니다. 예: {example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>도분초 안에 숫자가 아닌 값이 있습니다</translation>
     </message>
     <message>
       <source>Десятичные</source>

@@ -42,7 +42,7 @@ description[ro]=Importați și validați coordonate din fișiere text, Excel și
 description[hu]=Szöveges, Excel és térbeli fájlokból származó koordináták importálása és ellenőrzése QGIS vektorrétegekbe.
 
 ; --- Версия плагина ---
-version=0.21.0
+version=0.21.1
 
 ; --- Автор ---
 author=Shershavin D.

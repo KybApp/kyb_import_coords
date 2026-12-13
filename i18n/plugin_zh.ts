@@ -283,8 +283,8 @@
       <translation>文件</translation>
     </message>
     <message>
-      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Все файлы (*.*)</source>
-      <translation>所有支持的格式 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg);;文本 (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;空间数据 (*.shp *.geojson *.json *.kml *.gpkg);;所有文件 (*.*)</translation>
+      <source>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</source>
+      <translation>所有支持的格式 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;文本 (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;空间数据 (*.shp *.geojson *.json *.kml *.gpkg);;压缩包 (*.zip);;所有文件 (*.*)</translation>
     </message>
     <message>
       <source>Сохранить в GeoPackage</source>
@@ -397,6 +397,54 @@
       <translation>已加载要素：{total}（按类型分层：{layers}）</translation>
     </message>
     <message>
+      <source>Пустой архив</source>
+      <translation>空压缩包</translation>
+    </message>
+    <message>
+      <source>В архиве «{name}» нет поддерживаемых файлов.
+
+Поддерживаемые форматы:
+  • Текстовые: .csv, .txt, .tab
+  • Excel: .xls, .xlsx, .ods
+  • Пространственные: .shp, .geojson, .json, .kml, .gpkg</source>
+      <translation>压缩包 «{name}» 中没有受支持的文件。
+
+支持的格式：
+  • 文本：.csv, .txt, .tab
+  • Excel：.xls, .xlsx, .ods
+  • 空间数据：.shp, .geojson, .json, .kml, .gpkg</translation>
+    </message>
+    <message>
+      <source>архив «{zip}» / {file}</source>
+      <translation>压缩包 «{zip}» / {file}</translation>
+    </message>
+    <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>文件 «{name}» 不是有效的 ZIP 压缩包。</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>无法读取压缩包：
+{e}</translation>
+    </message>
+    <message>
+      <source>Выбор файлов из архива</source>
+      <translation>选择压缩包中的文件</translation>
+    </message>
+    <message>
+      <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
+      <translation>压缩包中有 {count} 个文件。请选择要加载的文件：</translation>
+    </message>
+    <message>
+      <source>Выбрать все</source>
+      <translation>全选</translation>
+    </message>
+    <message>
+      <source>Снять все</source>
+      <translation>取消全选</translation>
+    </message>
+    <message>
       <source>Возможно, другой разделитель</source>
       <translation>可能需要其他分隔符</translation>
     </message>
@@ -455,6 +503,46 @@
     <message>
       <source>Формат: {fmt} ({units})</source>
       <translation>格式：{fmt}（{units}）</translation>
+    </message>
+    <message>
+      <source>не выбраны колонки координат</source>
+      <translation>未选择坐标列</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value} — не число</source>
+      <translation>坐标1 = {value} — 不是数字</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value} — не число</source>
+      <translation>坐标2 = {value} — 不是数字</translation>
+    </message>
+    <message>
+      <source>Коорд.1 = {value}: {error}</source>
+      <translation>坐标1 = {value}：{error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2 = {value}: {error}</source>
+      <translation>坐标2 = {value}：{error}</translation>
+    </message>
+    <message>
+      <source>не все колонки ГМС выбраны</source>
+      <translation>未选择全部度分秒列</translation>
+    </message>
+    <message>
+      <source>Коорд.{n} = {value} — не число</source>
+      <translation>坐标{n} = {value} — 不是数字</translation>
+    </message>
+    <message>
+      <source>Коорд.1: {error}</source>
+      <translation>坐标1：{error}</translation>
+    </message>
+    <message>
+      <source>Коорд.2: {error}</source>
+      <translation>坐标2：{error}</translation>
+    </message>
+    <message>
+      <source>неизвестный формат координат</source>
+      <translation>未知的坐标格式</translation>
     </message>
     <message>
       <source>Широта</source>
@@ -541,16 +629,52 @@
       <translation>→ 周长/长度, m</translation>
     </message>
     <message>
-      <source>Копировать</source>
-      <translation>复制</translation>
-    </message>
-    <message>
       <source>Добавить строку</source>
       <translation>添加行</translation>
     </message>
     <message>
-      <source>Удалить строку</source>
-      <translation>删除行</translation>
+      <source>Копировать</source>
+      <translation>复制</translation>
+    </message>
+    <message>
+      <source>Добавить строку выше</source>
+      <translation>在上方添加行</translation>
+    </message>
+    <message>
+      <source>Добавить строку ниже</source>
+      <translation>在下方添加行</translation>
+    </message>
+    <message>
+      <source>Переместить вверх</source>
+      <translation>上移</translation>
+    </message>
+    <message>
+      <source>Переместить вниз</source>
+      <translation>下移</translation>
+    </message>
+    <message>
+      <source>Удалить</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <source>Несмежные строки</source>
+      <translation>不相邻的行</translation>
+    </message>
+    <message>
+      <source>Нельзя удалить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>无法删除不相邻的行。
+
+请选择连续且无间隔的行。</translation>
+    </message>
+    <message>
+      <source>Нельзя переместить несмежные строки.
+
+Выберите строки, идущие подряд без разрывов.</source>
+      <translation>无法移动不相邻的行。
+
+请选择连续且无间隔的行。</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -778,6 +902,26 @@
     <message>
       <source>Восток, Север</source>
       <translation>东, 北</translation>
+    </message>
+    <message>
+      <source>минуты = {value} (должны быть &lt; 60)</source>
+      <translation>分 = {value}（必须 &lt; 60）</translation>
+    </message>
+    <message>
+      <source>секунды = {value} (должны быть &lt; 60)</source>
+      <translation>秒 = {value}（必须 &lt; 60）</translation>
+    </message>
+    <message>
+      <source>или</source>
+      <translation>或</translation>
+    </message>
+    <message>
+      <source>не похоже на ГМС. Пример: {example}</source>
+      <translation>不像度分秒格式。示例：{example}</translation>
+    </message>
+    <message>
+      <source>не число внутри ГМС</source>
+      <translation>度分秒中包含非数字</translation>
     </message>
     <message>
       <source>Десятичные</source>
