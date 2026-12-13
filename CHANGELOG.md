@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-13
+### Added
+- Preview table: full context menu with separator groups (copy, add above/below, move up/down, delete).
+- Preview table: add first row when empty (right-click or Insert key).
+- Preview table: row selection for move/delete operations (single or multiple contiguous rows).
+- Preview table: hotkeys — Insert (add above), Ctrl+Insert (add below), Ctrl+↑/↓ (move up/down).
+- Preview table: warning when trying to move non-contiguous rows.
+
+## [0.19.0] - 2026-12-13
+### Fixed
+- Header detection now correctly handles a single line of data (paste or file load) — the line is no longer falsely treated as a header.
+
 ## [0.18.0] - 2026-12-06
 ### Added
 - New geometry type: **MultiLine** (several non-closed lines grouped into one feature).

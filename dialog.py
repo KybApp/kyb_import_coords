@@ -39,7 +39,6 @@ from qgis.PyQt.QtGui import (
     QColor,
     QDesktopServices,
     QFont,
-    QKeySequence,
     QPainter,
     QPen,
 )
@@ -3928,10 +3927,6 @@ class ImportDialog(QDialog):
             data_all.extend(b)
 
         if not data_all:
-            for c in first:
-                s = str(c).strip()
-                if s and not _is_num_or_hms(s):
-                    return True
             return False
 
         data_rows = data_all[:6]
@@ -4675,7 +4670,7 @@ class ImportDialog(QDialog):
         self.preview.blockSignals(False)
 
     def eventFilter(self, obj, event):
-        """Перехватывает правый клик и Ctrl+C в таблице превью.
+        """Перехватывает правый клик и горячие клавиши в таблице превью.
 
         Правый клик: Qt сбрасывает выделение до одной ячейки — запоминаем
         его до сброса, чтобы «Копировать» из меню взяло сохранённое.
@@ -4683,6 +4678,11 @@ class ImportDialog(QDialog):
         Ctrl+C: QTableWidget по умолчанию копирует только текущую ячейку,
         игнорируя выделение. Перехватываем клавишу и вызываем
         _preview_copy — он работает с полным выделением.
+
+        Insert: добавить строку выше.
+        Ctrl+Insert: добавить строку ниже.
+        Ctrl+↑: переместить выделенные строки вверх.
+        Ctrl+↓: переместить выделенные строки вниз.
         """
         # Правый клик: сохранить выделение до сброса Qt
         if (
@@ -4694,11 +4694,60 @@ class ImportDialog(QDialog):
             if sel is not None:
                 self._selection_before_menu = list(sel.selectedIndexes())
 
-        # Ctrl+C (а также Cmd+C, Ctrl+Insert — стандартные биндинги копирования):
-        # вызвать _preview_copy вместо дефолтного копирования одной ячейки
+        # Обработка горячих клавиш (только если таблица не пуста)
         if obj is self.preview and event.type() == QEvent.Type.KeyPress:
-            if event.matches(QKeySequence.StandardKey.Copy):
+            if not self.data_blocks:
+                # Пустая таблица: Insert добавляет первую строку
+                if event.key() == Qt.Key_Insert:
+                    self._preview_add_row_to_empty_table()
+                    return True
+                return super().eventFilter(obj, event)
+
+            # Получаем текущую ячейку
+            index = self.preview.currentIndex()
+            preview_row = index.row() if index.isValid() else -1
+
+            is_data_row = (
+                0 <= preview_row < len(self._preview_map)
+                and self._preview_map[preview_row] is not None
+            )
+
+            if not is_data_row:
+                return super().eventFilter(obj, event)
+
+            bi, ri = self._preview_map[preview_row]
+
+            # Insert: добавить строку выше
+            if event.key() == Qt.Key_Insert:
+                self._preview_add_row_above(bi, ri)
+                return True
+
+            # Ctrl+Insert: добавить строку ниже
+            if event.key() == Qt.Key_Insert and event.modifiers() & Qt.ControlModifier:
+                self._preview_add_row_below(bi, ri)
+                return True
+
+            # Ctrl+C: копировать выделенные ячейки
+            if event.key() == Qt.Key_C and event.modifiers() & Qt.ControlModifier:
                 self._preview_copy()
+                return True
+
+            # Ctrl+↑: переместить выделенные строки вверх
+            if event.key() == Qt.Key_Up and event.modifiers() & Qt.ControlModifier:
+                selected_rows = self._preview_get_selected_rows()
+                if selected_rows:
+                    block_rows = self._preview_get_block_rows(selected_rows)
+                    if block_rows and block_rows[0][0] == block_rows[-1][0]:
+                        self._preview_move_rows(block_rows[0][0], block_rows, -1)
+                return True
+
+            # Ctrl+↓: переместить выделенные строки вниз
+            if event.key() == Qt.Key_Down and event.modifiers() & Qt.ControlModifier:
+                selected_rows = self._preview_get_selected_rows()
+                if selected_rows:
+                    block_rows = self._preview_get_block_rows(selected_rows)
+                    if block_rows and block_rows[0][0] == block_rows[-1][0]:
+                        self._preview_move_rows(block_rows[0][0], block_rows, 1)
                 return True
 
         return super().eventFilter(obj, event)
@@ -4711,15 +4760,25 @@ class ImportDialog(QDialog):
 
         Пункты:
             Копировать       — выделенные ячейки в буфер (TSV).
-            Добавить строку  — вставить пустую строку после текущей.
-            Удалить строку   — удалить текущую строку.
+            Добавить строку выше/ниже — вставить пустую строку.
+            Переместить вверх/вниз — переместить выделенные строки.
+            Удалить — удалить выделенные строки.
 
         Правки идут в self.data_blocks — источник данных. После
         изменения таблица и превью-карта пересобираются.
         """
+        ctx = "ImportDialog"
+        menu = QMenu(self)
+
+        # --- Пустая таблица: только "Добавить строку" ---
         if not self.data_blocks:
+            act_add = menu.addAction(tr(ctx, "Добавить строку"))
+            chosen = menu.exec(self.preview.viewport().mapToGlobal(pos))
+            if chosen == act_add:
+                self._preview_add_row_to_empty_table()
             return
 
+        # --- Таблица не пуста: полный набор ---
         index = self.preview.indexAt(pos)
         preview_row = index.row() if index.isValid() else -1
 
@@ -4728,26 +4787,63 @@ class ImportDialog(QDialog):
             and self._preview_map[preview_row] is not None
         )
 
-        ctx = "ImportDialog"
-        menu = QMenu(self)
-        act_copy = menu.addAction(tr(ctx, "Копировать"))
-        act_add = menu.addAction(tr(ctx, "Добавить строку"))
-        act_del = menu.addAction(tr(ctx, "Удалить строку"))
+        # Получаем выделенные строки
+        selected_rows = self._preview_get_selected_rows()
+        has_selection = len(selected_rows) > 0
 
-        act_copy.setEnabled(preview_row >= 0)
-        act_add.setEnabled(is_data_row)
-        act_del.setEnabled(is_data_row)
+        # Получаем (bi, ri) для выделенных строк
+        block_rows = self._preview_get_block_rows(selected_rows)
+        has_block_rows = len(block_rows) > 0
+
+        # Определяем, все ли строки из одного блока
+        all_same_block = has_block_rows and block_rows[0][0] == block_rows[-1][0]
+
+        # --- Пункты меню ---
+        act_copy = menu.addAction(tr(ctx, "Копировать"))
+        menu.addSeparator()
+        act_add_above = menu.addAction(tr(ctx, "Добавить строку выше"))
+        act_add_below = menu.addAction(tr(ctx, "Добавить строку ниже"))
+        menu.addSeparator()
+        act_move_up = menu.addAction(tr(ctx, "Переместить вверх"))
+        act_move_down = menu.addAction(tr(ctx, "Переместить вниз"))
+        menu.addSeparator()
+        act_del = menu.addAction(tr(ctx, "Удалить"))
+
+        # --- Включение/выключение пунктов ---
+        act_copy.setEnabled(has_selection)
+        act_add_above.setEnabled(is_data_row)
+        act_add_below.setEnabled(is_data_row)
+        act_move_up.setEnabled(all_same_block)
+        act_move_down.setEnabled(all_same_block)
+        act_del.setEnabled(all_same_block)
 
         chosen = menu.exec(self.preview.viewport().mapToGlobal(pos))
         if chosen is None:
             return
 
+        # --- Обработка выбора ---
         if chosen == act_copy:
             self._preview_copy()
-        elif chosen == act_add:
-            self._preview_add_row(preview_row)
-        elif chosen == act_del:
-            self._preview_delete_row(preview_row)
+
+        elif chosen == act_add_above and is_data_row:
+            bi, ri = self._preview_map[preview_row]
+            self._preview_add_row_above(bi, ri)
+
+        elif chosen == act_add_below and is_data_row:
+            bi, ri = self._preview_map[preview_row]
+            self._preview_add_row_below(bi, ri)
+
+        elif chosen == act_move_up and all_same_block:
+            bi = block_rows[0][0]
+            self._preview_move_rows(bi, block_rows, -1)
+
+        elif chosen == act_move_down and all_same_block:
+            bi = block_rows[0][0]
+            self._preview_move_rows(bi, block_rows, 1)
+
+        elif chosen == act_del and all_same_block:
+            bi = block_rows[0][0]
+            self._preview_delete_selected_rows(bi, block_rows)
 
     def _on_preview_item_changed(self, item):
         """Записывает отредактированное значение ячейки обратно в данные.
@@ -4871,6 +4967,137 @@ class ImportDialog(QDialog):
         if not self.data_blocks[bi]:
             del self.data_blocks[bi]
 
+        self._rebuild_after_edit()
+
+    # --------------------------------------------------------
+    # Работа со строками: добавление, удаление, перемещение
+    # --------------------------------------------------------
+
+    def _preview_get_selected_rows(self):
+        """Возвращает отсортированный список уникальных preview-строк
+        из выделенных ячеек.
+
+        Возвращает пустой список, если ничего не выделено.
+        """
+        sel = self.preview.selectionModel()
+        if sel is None:
+            return []
+        selected = list(sel.selectedIndexes())
+        if not selected:
+            return []
+        return sorted({i.row() for i in selected})
+
+    def _preview_get_block_rows(self, preview_rows):
+        """Преобразует preview-строки в список (bi, ri) кортежей.
+
+        Пропускает разделители (None в _preview_map).
+        Возвращает пустой список, если строки из разных блоков.
+        """
+        result = []
+        bi = None
+        for pr in preview_rows:
+            if not (0 <= pr < len(self._preview_map)):
+                continue
+            loc = self._preview_map[pr]
+            if loc is None:
+                continue
+            if bi is None:
+                bi = loc[0]
+            elif loc[0] != bi:
+                # Строки из разных блоков — не перемещаем
+                return []
+            result.append(loc)
+        return result
+
+    def _preview_are_rows_contiguous(self, block_rows):
+        """Проверяет, что строковые индексы ri идут подряд без разрывов.
+
+        Возвращает (True, start_ri, end_ri) или (False, None, None).
+        """
+        if len(block_rows) < 2:
+            return True, block_rows[0][1] if block_rows else None, None
+        ris = [br[1] for br in block_rows]
+        ris_sorted = sorted(ris)
+        for i in range(1, len(ris_sorted)):
+            if ris_sorted[i] != ris_sorted[i - 1] + 1:
+                return False, None, None
+        return True, ris_sorted[0], ris_sorted[-1]
+
+    def _preview_add_row_above(self, bi, ri):
+        """Вставляет пустую строку ПЕРЕД указанной."""
+        empty = [""] * len(self.headers)
+        self.data_blocks[bi].insert(ri, empty)
+        self._rebuild_after_edit()
+
+    def _preview_add_row_below(self, bi, ri):
+        """Вставляет пустую строку ПОСЛЕ указанной."""
+        empty = [""] * len(self.headers)
+        self.data_blocks[bi].insert(ri + 1, empty)
+        self._rebuild_after_edit()
+
+    def _preview_move_rows(self, bi, block_rows, direction):
+        """Перемещает строки вверх (-1) или вниз (+1).
+
+        Проверяет смежность. Если не смежные — показывает предупреждение.
+        """
+        ctx = "ImportDialog"
+        contiguous, start_ri, _end_ri = self._preview_are_rows_contiguous(block_rows)
+        if not contiguous:
+            _msg_warning(
+                self,
+                tr(ctx, "Несмежные строки"),
+                tr(
+                    ctx,
+                    "Нельзя переместить несмежные строки.\n\n"
+                    "Выберите строки, идущие подряд без разрывов.",
+                ),
+            )
+            return
+
+        # Определяем диапазон строк для перемещения
+        ris = sorted([br[1] for br in block_rows])
+        start_ri = ris[0]
+        end_ri = ris[-1]
+
+        # Извлекаем строки
+        rows_to_move = [self.data_blocks[bi][ri] for ri in ris]
+
+        # Удаляем в обратном порядке
+        for ri in reversed(ris):
+            del self.data_blocks[bi][ri]
+
+        # Определяем целевую позицию
+        if direction == -1:
+            # Вверх: цель — позиция перед start_ri
+            target = max(0, start_ri - len(rows_to_move))
+        else:
+            # Вниз: цель — позиция после end_ri
+            target = min(len(self.data_blocks[bi]), end_ri + 1)
+
+        # Вставляем строки
+        for row in rows_to_move:
+            self.data_blocks[bi].insert(target, row)
+            target += 1
+
+        self._rebuild_after_edit()
+
+    def _preview_delete_selected_rows(self, bi, block_rows):
+        """Удаляет выделенные строки из блока."""
+        # Удаляем в обратном порядке, чтобы индексы не сбились
+        for ri in sorted([br[1] for br in block_rows], reverse=True):
+            if 0 <= ri < len(self.data_blocks[bi]):
+                del self.data_blocks[bi][ri]
+
+        # Если блок пуст — удаляем блок
+        if not self.data_blocks[bi]:
+            del self.data_blocks[bi]
+
+        self._rebuild_after_edit()
+
+    def _preview_add_row_to_empty_table(self):
+        """Добавляет первую строку в пустую таблицу."""
+        empty = [""] * len(self.headers)
+        self.data_blocks.append([empty])
         self._rebuild_after_edit()
 
     def _rebuild_after_edit(self):
