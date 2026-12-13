@@ -31,6 +31,7 @@ import csv
 import math
 import os
 import re
+import zipfile
 from collections import Counter
 
 from qgis.PyQt.QtCore import QEvent, QRectF, Qt, QUrl
@@ -3099,31 +3100,41 @@ class ImportDialog(QDialog):
     # Загрузка данных
     # --------------------------------------------------------
     def on_browse(self):
-        """Открывает диалог выбора файла и грузит выбранный.
+        """Открывает диалог выбора файла(ов) и грузит выбранный(ые).
 
         Поддерживаются три группы форматов:
             • текстовые — .csv, .txt, .tab;
             • Excel — .xls, .xlsx, .ods (через GDAL/OGR);
-            • пространственные — .shp, .geojson, .json, .kml, .gpkg.
+            • пространственные — .shp, .geojson, .json, .kml, .gpkg;
+            • архивы — .zip.
+
+        Множественный выбор: пользователь может выделить несколько файлов
+        (Ctrl/Shift/Click). Если выбран один файл — грузится как обычно.
+        Если несколько — каждый грузится по очереди.
         """
         ctx = "ImportDialog"
-        path, _ = QFileDialog.getOpenFileName(
+        paths, _ = QFileDialog.getOpenFileNames(
             self,
             tr(ctx, "Файл"),
             "",
             tr(
                 ctx,
                 "Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods "
-                "*.shp *.geojson *.json *.kml *.gpkg);;"
+                "*.shp *.geojson *.json *.kml *.gpkg *.zip);;"
                 "Текстовые (*.csv *.txt *.tab);;"
                 "Excel (*.xls *.xlsx *.ods);;"
                 "Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;"
+                "Архивы (*.zip);;"
                 "Все файлы (*.*)",
             ),
         )
-        if not path:
+        if not paths:
             return
-        self._load_file(path)
+        # Загружаем каждый файл по очереди
+        for path in paths:
+            self._load_file(path)
+            if not self.data_blocks:
+                break
 
     def on_browse_save(self):
         """Открывает диалог сохранения .gpkg и проставляет путь."""
@@ -3148,6 +3159,7 @@ class ImportDialog(QDialog):
             • Excel (.xls/.xlsx/.ods) — через GDAL/OGR как таблица;
             • пространственные (.shp/.geojson/.json/.kml/.gpkg) —
               через OGR как готовая геометрия;
+            • архивы (.zip) — распаковываем и загружаем;
             • всё остальное — как текстовый файл в выбранной кодировке.
         """
         ctx = "ImportDialog"
@@ -3157,6 +3169,10 @@ class ImportDialog(QDialog):
         self.file_edit.setText(path)
 
         ext = os.path.splitext(path)[1].lower()
+
+        if ext == ".zip":
+            self._load_zip_file(path)
+            return
 
         if ext in (".xls", ".xlsx", ".ods"):
             self._load_excel_file(path)
@@ -3619,6 +3635,253 @@ class ImportDialog(QDialog):
                 "Загружено объектов: {total} (слоёв по типам: {layers})",
             ).format(total=total, layers=len(parts)),
         )
+
+    def _load_zip_file(self, path):
+        """Загружает файлы из ZIP-архива.
+
+        Поддерживаются все форматы: .csv, .txt, .xls, .xlsx, .ods,
+        .shp, .geojson, .json, .kml, .gpkg.
+
+        Игнорирует системные файлы: .DS_Store, __MACOSX, .git.
+        """
+        ctx = "ImportDialog"
+        try:
+            with zipfile.ZipFile(path, "r") as zf:
+                # Собираем список поддерживаемых файлов
+                supported_ext = {
+                    ".csv",
+                    ".txt",
+                    ".tab",
+                    ".xls",
+                    ".xlsx",
+                    ".ods",
+                    ".shp",
+                    ".geojson",
+                    ".json",
+                    ".kml",
+                    ".gpkg",
+                }
+                file_list = []
+                for info in zf.infolist():
+                    # Пропускаем директории и системные файлы
+                    if info.is_dir():
+                        continue
+                    if info.filename.startswith("__MACOSX/"):
+                        continue
+                    if info.filename.startswith(".git/"):
+                        continue
+                    if info.filename.startswith(".DS_Store"):
+                        continue
+                    ext = os.path.splitext(info.filename)[1].lower()
+                    if ext in supported_ext:
+                        file_list.append(info.filename)
+
+                if not file_list:
+                    _msg_warning(
+                        self,
+                        tr(ctx, "Пустой архив"),
+                        tr(
+                            ctx,
+                            "В архиве «{name}» нет поддерживаемых файлов.\n\n"
+                            "Поддерживаемые форматы:\n"
+                            "  • Текстовые: .csv, .txt, .tab\n"
+                            "  • Excel: .xls, .xlsx, .ods\n"
+                            "  • Пространственные: .shp, .geojson, .json, .kml, .gpkg",
+                        ).format(name=os.path.basename(path)),
+                    )
+                    return
+
+                # Сортируем по имени пути
+                file_list.sort()
+
+                # Показываем диалог выбора файлов
+                selected = self._show_zip_file_selector(file_list)
+                if not selected:
+                    return
+
+                # Загружаем выбранные файлы
+                for filename in selected:
+                    try:
+                        with zf.open(filename) as f:
+                            raw = f.read()
+                    except Exception as e:
+                        _log_ignored_exception(e, f"не удалось прочитать {filename}")
+                        continue
+
+                    ext = os.path.splitext(filename)[1].lower()
+                    if ext in (".csv", ".txt", ".tab"):
+                        try:
+                            text = raw.decode(self._py_encoding())
+                        except (UnicodeDecodeError, LookupError):
+                            try:
+                                text = raw.decode("cp1251")
+                            except Exception:
+                                text = raw.decode("utf-8", errors="replace")
+                        self._load_text(
+                            text,
+                            source=tr(ctx, "архив «{zip}» / {file}").format(
+                                zip=os.path.basename(path), file=filename
+                            ),
+                        )
+                    elif ext in (".xls", ".xlsx", ".ods"):
+                        # Для Excel сохраняем во временный файл
+                        import tempfile
+
+                        with tempfile.NamedTemporaryFile(
+                            suffix=ext, delete=False
+                        ) as tmp:
+                            tmp.write(raw)
+                            tmp_path = tmp.name
+                        try:
+                            self._load_excel_file(tmp_path)
+                        finally:
+                            os.unlink(tmp_path)
+                    elif ext in (
+                        ".shp",
+                        ".geojson",
+                        ".json",
+                        ".kml",
+                        ".gpkg",
+                    ):
+                        # Для пространственных сохраняем во временный файл
+                        import tempfile
+
+                        with tempfile.NamedTemporaryFile(
+                            suffix=ext, delete=False
+                        ) as tmp:
+                            tmp.write(raw)
+                            tmp_path = tmp.name
+                        try:
+                            self._load_spatial_file(tmp_path)
+                        finally:
+                            os.unlink(tmp_path)
+
+        except zipfile.BadZipFile:
+            _msg_warning(
+                self,
+                tr(ctx, "Ошибка"),
+                tr(ctx, "Файл «{name}» не является корректным ZIP-архивом.").format(
+                    name=os.path.basename(path)
+                ),
+            )
+        except Exception as e:
+            _msg_warning(
+                self,
+                tr(ctx, "Ошибка"),
+                tr(ctx, "Не удалось прочитать архив:\n{e}").format(e=e),
+            )
+
+    def _show_zip_file_selector(self, file_list):
+        """Показывает диалог выбора файлов из ZIP-архива.
+
+        Возвращает список выбранных имён файлов или None при отмене.
+        """
+        ctx = "ImportDialog"
+        from qgis.PyQt.QtWidgets import (
+            QDialog,
+            QDialogButtonBox,
+            QFrame,
+            QHBoxLayout,
+            QLabel,
+            QListWidget,
+            QListWidgetItem,
+            QVBoxLayout,
+        )
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr(ctx, "Выбор файлов из архива"))
+        dialog.setMinimumSize(500, 400)
+
+        lay = QVBoxLayout(dialog)
+
+        # Информация об архиве
+        info_frame = QFrame()
+        info_frame.setObjectName("info_frame")
+        info_lay = QHBoxLayout(info_frame)
+        info_lay.setContentsMargins(8, 8, 8, 8)
+        info_label = QLabel(
+            tr(
+                ctx, "В архиве {count} файлов. Выберите те, которые нужно загрузить:"
+            ).format(count=len(file_list))
+        )
+        info_label.setObjectName("hint_label")
+        info_lay.addWidget(info_label, 1)
+        lay.addWidget(info_frame)
+
+        # Список файлов с чекбоксами
+        list_widget = QListWidget()
+        list_widget.setSelectionMode(QListWidget.SelectionMode.NoSelection)
+
+        # Группируем по папкам
+        files_by_folder = {}
+        for filename in file_list:
+            folder = os.path.dirname(filename)
+            if folder not in files_by_folder:
+                files_by_folder[folder] = []
+            files_by_folder[folder].append(filename)
+
+        for folder in sorted(files_by_folder.keys()):
+            if folder:
+                folder_item = QListWidgetItem(folder + "/")
+                folder_item.setFlags(
+                    folder_item.flags() & ~Qt.ItemFlag.ItemIsSelectable
+                )
+                folder_item.setFont(QFont("", 0, QFont.Weight.Bold))
+                list_widget.addItem(folder_item)
+
+            for filename in sorted(files_by_folder[folder]):
+                item = QListWidgetItem(os.path.basename(filename))
+                item.setData(Qt.ItemDataRole.UserRole, filename)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Checked)
+                list_widget.addItem(item)
+
+        lay.addWidget(list_widget)
+
+        # Кнопки выбора всех/снять все
+        btn_lay = QHBoxLayout()
+        btn_select_all = QPushButton(tr(ctx, "Выбрать все"))
+        btn_select_all.clicked.connect(lambda: self._set_all_checked(list_widget, True))
+        btn_deselect_all = QPushButton(tr(ctx, "Снять все"))
+        btn_deselect_all.clicked.connect(
+            lambda: self._set_all_checked(list_widget, False)
+        )
+        btn_lay.addWidget(btn_select_all)
+        btn_lay.addWidget(btn_deselect_all)
+        btn_lay.addStretch(1)
+        lay.addLayout(btn_lay)
+
+        # Кнопки OK/Cancel
+        btn_box = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        btn_box.accepted.connect(dialog.accept)
+        btn_box.rejected.connect(dialog.reject)
+        lay.addWidget(btn_box)
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+
+        # Собираем выбранные файлы
+        selected = []
+        for i in range(list_widget.count()):
+            item = list_widget.item(i)
+            if item.checkState() == Qt.CheckState.Checked:
+                filename = item.data(Qt.ItemDataRole.UserRole)
+                if filename:
+                    selected.append(filename)
+
+        return selected if selected else None
+
+    def _set_all_checked(self, list_widget, checked):
+        """Устанавливает состояние чекбоксов для всех элементов списка."""
+        for i in range(list_widget.count()):
+            item = list_widget.item(i)
+            if item.flags() & Qt.ItemFlag.ItemIsUserCheckable:
+                if checked:
+                    item.setCheckState(Qt.CheckState.Checked)
+                else:
+                    item.setCheckState(Qt.CheckState.Unchecked)
 
     def _read_spatial_via_ogr(self, path):
         """Читает пространственный файл и разбивает объекты по типам.
@@ -4549,8 +4812,12 @@ class ImportDialog(QDialog):
         display = []
         self._preview_map = []
 
+        # Для точек разделители между объектами избыточны — каждая точка
+        # является отдельным объектом, и "———" только забивает таблицу.
+        is_point = wkb == _QgsWkbTypesType_Point
+
         for i, obj_rows in enumerate(ordered_objects):
-            if i > 0:
+            if i > 0 and not (is_point and len(obj_rows) == 1):
                 display.append(None)
                 self._preview_map.append(None)
 
@@ -4608,7 +4875,9 @@ class ImportDialog(QDialog):
 
             for j in range(len(self.headers)):
                 val = self._cell(row, j)
-                self.preview.setItem(i, j, QTableWidgetItem(str(val)))
+                item = QTableWidgetItem(str(val))
+                item.setFlags(item.flags() | _QT_ITEM_EDITABLE)
+                self.preview.setItem(i, j, item)
 
             try:
                 e_or_lon, n_or_lat = self._get_xy(row)
@@ -4773,6 +5042,7 @@ class ImportDialog(QDialog):
         # --- Пустая таблица: только "Добавить строку" ---
         if not self.data_blocks:
             act_add = menu.addAction(tr(ctx, "Добавить строку"))
+            act_add.setShortcut(tr(ctx, "Insert"))
             chosen = menu.exec(self.preview.viewport().mapToGlobal(pos))
             if chosen == act_add:
                 self._preview_add_row_to_empty_table()
@@ -4798,24 +5068,35 @@ class ImportDialog(QDialog):
         # Определяем, все ли строки из одного блока
         all_same_block = has_block_rows and block_rows[0][0] == block_rows[-1][0]
 
-        # --- Пункты меню ---
+        # Проверяем смежность строк для операций перемещения и удаления
+        contiguous = False
+        if all_same_block and block_rows:
+            contiguous, _, _ = self._preview_are_rows_contiguous(block_rows)
+
+        # --- Пункты меню с иконками и горячими клавишами ---
         act_copy = menu.addAction(tr(ctx, "Копировать"))
+        act_copy.setShortcut(tr(ctx, "Ctrl+C"))
         menu.addSeparator()
         act_add_above = menu.addAction(tr(ctx, "Добавить строку выше"))
+        act_add_above.setShortcut(tr(ctx, "Insert"))
         act_add_below = menu.addAction(tr(ctx, "Добавить строку ниже"))
+        act_add_below.setShortcut(tr(ctx, "Ctrl+Insert"))
         menu.addSeparator()
         act_move_up = menu.addAction(tr(ctx, "Переместить вверх"))
+        act_move_up.setShortcut(tr(ctx, "Ctrl+Up"))
         act_move_down = menu.addAction(tr(ctx, "Переместить вниз"))
+        act_move_down.setShortcut(tr(ctx, "Ctrl+Down"))
         menu.addSeparator()
         act_del = menu.addAction(tr(ctx, "Удалить"))
+        act_del.setShortcut(tr(ctx, "Del"))
 
         # --- Включение/выключение пунктов ---
         act_copy.setEnabled(has_selection)
         act_add_above.setEnabled(is_data_row)
         act_add_below.setEnabled(is_data_row)
-        act_move_up.setEnabled(all_same_block)
-        act_move_down.setEnabled(all_same_block)
-        act_del.setEnabled(all_same_block)
+        act_move_up.setEnabled(all_same_block and contiguous)
+        act_move_down.setEnabled(all_same_block and contiguous)
+        act_del.setEnabled(all_same_block and contiguous)
 
         chosen = menu.exec(self.preview.viewport().mapToGlobal(pos))
         if chosen is None:
@@ -4833,17 +5114,28 @@ class ImportDialog(QDialog):
             bi, ri = self._preview_map[preview_row]
             self._preview_add_row_below(bi, ri)
 
-        elif chosen == act_move_up and all_same_block:
+        elif chosen == act_move_up and all_same_block and contiguous:
             bi = block_rows[0][0]
             self._preview_move_rows(bi, block_rows, -1)
 
-        elif chosen == act_move_down and all_same_block:
+        elif chosen == act_move_down and all_same_block and contiguous:
             bi = block_rows[0][0]
             self._preview_move_rows(bi, block_rows, 1)
 
-        elif chosen == act_del and all_same_block:
+        elif chosen == act_del and all_same_block and contiguous:
             bi = block_rows[0][0]
             self._preview_delete_selected_rows(bi, block_rows)
+        elif chosen == act_del and all_same_block and not contiguous:
+            # Показываем предупреждение о несмежных строках
+            _msg_warning(
+                self,
+                tr(ctx, "Несмежные строки"),
+                tr(
+                    ctx,
+                    "Нельзя удалить несмежные строки.\n\n"
+                    "Выберите строки, идущие подряд без разрывов.",
+                ),
+            )
 
     def _on_preview_item_changed(self, item):
         """Записывает отредактированное значение ячейки обратно в данные.
@@ -5023,15 +5315,28 @@ class ImportDialog(QDialog):
                 return False, None, None
         return True, ris_sorted[0], ris_sorted[-1]
 
+    def _preview_add_row_to_empty_table(self):
+        """Добавляет первую строку в пустую таблицу.
+
+        Использует правильное количество колонок: если headers пуст —
+        2 колонки (координаты X, Y), иначе len(self.headers).
+        """
+        n_cols = max(len(self.headers), 2)
+        empty = [""] * n_cols
+        self.data_blocks.append([empty])
+        self._rebuild_after_edit()
+
     def _preview_add_row_above(self, bi, ri):
         """Вставляет пустую строку ПЕРЕД указанной."""
-        empty = [""] * len(self.headers)
+        n_cols = max(len(self.headers), 2)
+        empty = [""] * n_cols
         self.data_blocks[bi].insert(ri, empty)
         self._rebuild_after_edit()
 
     def _preview_add_row_below(self, bi, ri):
         """Вставляет пустую строку ПОСЛЕ указанной."""
-        empty = [""] * len(self.headers)
+        n_cols = max(len(self.headers), 2)
+        empty = [""] * n_cols
         self.data_blocks[bi].insert(ri + 1, empty)
         self._rebuild_after_edit()
 
@@ -5095,8 +5400,13 @@ class ImportDialog(QDialog):
         self._rebuild_after_edit()
 
     def _preview_add_row_to_empty_table(self):
-        """Добавляет первую строку в пустую таблицу."""
-        empty = [""] * len(self.headers)
+        """Добавляет первую строку в пустую таблицу.
+
+        Использует правильное количество колонок: если headers пуст —
+        2 колонки (координаты X, Y), иначе len(self.headers).
+        """
+        n_cols = max(len(self.headers), 2)
+        empty = [""] * n_cols
         self.data_blocks.append([empty])
         self._rebuild_after_edit()
 

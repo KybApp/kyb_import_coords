@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.21.0] - 2026-12-13
+### Added
+- ZIP archive support: load files from `.zip` archives with file selector dialog.
+- Multiple file selection: "Неск. файлов" button for loading several files at once.
+- Preview table: editable source columns with `ItemIsEditable` flag.
+- Preview table: hotkeys with shortcut text (Insert, Ctrl+Insert, Ctrl+Up/Down, Ctrl+C, Del).
+- Preview table: contiguity check for delete and move operations.
+- Preview table: no separators between point objects.
+- Preview table: correct column count for newly added rows.
+
 ## [0.20.0] - 2026-12-13
 ### Added
 - Preview table: full context menu with separator groups (copy, add above/below, move up/down, delete).
