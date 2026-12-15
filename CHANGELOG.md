@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.3] - 2026-12-15
+### Fixed
+- Preview table: Ctrl+Insert now inserts a row below (the plain Insert check ran first, so Ctrl+Insert behaved as Insert).
+- Manual entry: the «№» column is renumbered 1..N after adding, deleting or moving rows; «Vertex name» keeps user-entered values (an empty name gets the row number as default).
+- Preview table: after moving rows the selection and focus stay on the moved rows, so Ctrl+↑/↓ can be pressed repeatedly without re-selecting.
+- Preview table: removed the misleading `Del` shortcut label from the «Delete» context-menu item (row deletion works via the context menu only).
+
 ## [0.23.2] - 2026-12-15
 ### Fixed
 - Qt6 compatibility: preview-table hotkeys used PyQt5-only unscoped enum constants (`Qt.Key_Insert`, `Qt.ControlModifier`, etc.). They now go through the compatibility block: `_QT_KEY_INSERT`, `_QT_KEY_C`, `_QT_KEY_UP`, `_QT_KEY_DOWN`, `_QT_CONTROL_MODIFIER` (scoped `Qt.Key.*` / `Qt.KeyboardModifier.*`) — works on QGIS 3.28 (PyQt5 5.15+) and QGIS 4.x (PyQt6).

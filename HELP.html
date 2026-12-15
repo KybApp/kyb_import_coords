@@ -268,14 +268,17 @@ shows <code>File 2 of 5: name.csv</code>.</p>
 <p><strong>Empty table:</strong> right click or the <code>Insert</code> key adds the first row.
 In manual-entry mode the source columns are created automatically:
 <code>No.</code>, <code>Vertex name</code> and the coordinates according to the current CRS
-and order settings. <code>No.</code> is a read-only counter, <code>Vertex name</code> is editable
-(default equals the number).</p>
+and order settings. <code>No.</code> is a read-only counter and is renumbered 1..N
+after adding, deleting or moving rows; <code>Vertex name</code> is editable and keeps
+user values (an empty name gets the row number as default).</p>
 <p><strong>Moving/deleting:</strong> only contiguous rows from the same block can be moved
 or deleted. Example: rows 2 and 3 can be moved together, rows 2 and 4 cannot.
-For non-contiguous rows the Move and Delete items are disabled (no warning).</p>
+For non-contiguous rows the Move and Delete items are disabled (no warning).
+After moving, the selection and focus stay on the moved rows, so
+<code>Ctrl+↑</code> / <code>Ctrl+↓</code> can be pressed repeatedly.</p>
 <p><strong>Hotkeys:</strong> <code>Insert</code> — add row above, <code>Ctrl+Insert</code> — add row below,
-<code>Ctrl+↑</code> / <code>Ctrl+↓</code> — move rows up/down, <code>Del</code> — delete rows,
-<code>Ctrl+C</code> — copy selection.</p>
+<code>Ctrl+↑</code> / <code>Ctrl+↓</code> — move rows up/down, <code>Ctrl+C</code> — copy selection.
+Rows are deleted via the context menu (no hotkey).</p>
 <p>Row edits are applied to the data and immediately reflected on the map.</p>
 <p><strong>Ctrl+C</strong> copies the whole current selection (row, rectangle, Ctrl+click multi-select) — same as the menu item.</p>
 <hr />

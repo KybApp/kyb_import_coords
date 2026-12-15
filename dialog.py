@@ -34,7 +34,14 @@ import re
 import zipfile
 from collections import Counter
 
-from qgis.PyQt.QtCore import QEvent, QRectF, Qt, QUrl
+from qgis.PyQt.QtCore import (
+    QEvent,
+    QItemSelection,
+    QItemSelectionModel,
+    QRectF,
+    Qt,
+    QUrl,
+)
 from qgis.PyQt.QtGui import (
     QBrush,
     QColor,
@@ -136,6 +143,7 @@ _QT_KEY_C = Qt.Key.Key_C
 _QT_KEY_UP = Qt.Key.Key_Up
 _QT_KEY_DOWN = Qt.Key.Key_Down
 _QT_CONTROL_MODIFIER = Qt.KeyboardModifier.ControlModifier
+_QT_SELECT_FLAG = QItemSelectionModel.SelectionFlag.Select
 
 # ---------- QGIS-константы (scoped enums, QGIS 3.28+ / 4.x) ----------
 _QgsWkbTypesType_Point = QgsWkbTypes.Type.Point
@@ -6164,17 +6172,18 @@ class ImportDialog(QDialog):
 
             bi, ri = self._preview_map[preview_row]
 
-            # Insert: добавить строку выше
-            if event.key() == _QT_KEY_INSERT:
-                self._preview_add_row_above(bi, ri)
-                return True
-
-            # Ctrl+Insert: добавить строку ниже
+            # Ctrl+Insert: добавить строку ниже. Проверяем РАНЬШЕ простого
+            # Insert — иначе Ctrl+Insert срабатывал бы как Insert.
             if (
                 event.key() == _QT_KEY_INSERT
                 and event.modifiers() & _QT_CONTROL_MODIFIER
             ):
                 self._preview_add_row_below(bi, ri)
+                return True
+
+            # Insert: добавить строку выше
+            if event.key() == _QT_KEY_INSERT:
+                self._preview_add_row_above(bi, ri)
                 return True
 
             # Ctrl+C: копировать выделенные ячейки
@@ -6279,7 +6288,6 @@ class ImportDialog(QDialog):
         act_move_down.setShortcut("Ctrl+Down")
         menu.addSeparator()
         act_del = menu.addAction(_get_theme_icon("edit-delete"), tr(ctx, "Удалить"))
-        act_del.setShortcut("Del")
 
         # --- Включение/выключение пунктов ---
         act_copy.setEnabled(has_selection)
@@ -6526,15 +6534,13 @@ class ImportDialog(QDialog):
         labels = self._axis_labels()
         return [tr(ctx, "№"), tr(ctx, "Имя вершины"), labels[0], labels[1]]
 
-    def _manual_entry_vertex_number(self):
-        """Возвращает следующий номер вершины (по счётчику)."""
-        return self._next_manual_vertex_number
-
     def _manual_entry_new_row(self):
-        """Создаёт строку ручного ввода: №, Имя вершины (по умолчанию = №),
-        пустые координаты."""
-        num = self._manual_entry_vertex_number()
-        return [str(num), str(num), "", ""]
+        """Создаёт строку ручного ввода: пустые №, имя и координаты.
+
+        № и имя вершины заполняются в _manual_entry_renumber(): № — по
+        порядку, имя — по умолчанию равно номеру (если не задано).
+        """
+        return ["", "", "", ""]
 
     def _prepare_manual_entry_mode(self):
         """Включает режим ручного ввода: создаёт исходные колонки,
@@ -6553,9 +6559,23 @@ class ImportDialog(QDialog):
         self._update_axis_visibility()
         self._next_manual_vertex_number = 1
 
-    def _manual_entry_recount(self):
-        """Пересчитывает счётчик номеров по количеству строк ручного ввода."""
-        self._next_manual_vertex_number = sum(len(b) for b in self.data_blocks) + 1
+    def _manual_entry_renumber(self):
+        """Перенумеровывает строки ручного ввода по порядку (1..N).
+
+        Колонка «№» — сквозной счётчик в порядке следования строк.
+        «Имя вершины» сохраняется, если заполнено пользователем;
+        пустое имя получает значение номера по умолчанию.
+        """
+        n = 0
+        for block in self.data_blocks:
+            for row in block:
+                n += 1
+                while len(row) < 2:
+                    row.append("")
+                row[0] = str(n)
+                if not str(row[1]).strip():
+                    row[1] = str(n)
+        self._next_manual_vertex_number = n + 1
 
     def _preview_add_row_to_empty_table(self):
         """Добавляет первую строку в пустую таблицу.
@@ -6568,7 +6588,6 @@ class ImportDialog(QDialog):
         row = self._manual_entry_new_row()
         self.data_blocks.append([row])
         self.rows = [r for b in self.data_blocks for r in b]
-        self._manual_entry_recount()
         self._rebuild_after_edit()
 
     def _preview_add_row_above(self, bi, ri):
@@ -6576,7 +6595,6 @@ class ImportDialog(QDialog):
         if self._manual_entry:
             row = self._manual_entry_new_row()
             self.data_blocks[bi].insert(ri, row)
-            self._manual_entry_recount()
         else:
             n_cols = max(len(self.headers), 2)
             empty = [""] * n_cols
@@ -6588,7 +6606,6 @@ class ImportDialog(QDialog):
         if self._manual_entry:
             row = self._manual_entry_new_row()
             self.data_blocks[bi].insert(ri + 1, row)
-            self._manual_entry_recount()
         else:
             n_cols = max(len(self.headers), 2)
             empty = [""] * n_cols
@@ -6630,7 +6647,45 @@ class ImportDialog(QDialog):
             self.data_blocks[bi].insert(target, row)
             target += 1
 
+        moved_ris = set(range(target - len(rows_to_move), target))
         self._rebuild_after_edit()
+        # Возвращаем выделение и фокус на перемещённые строки, чтобы
+        # можно было перемещать дальше (Ctrl+↑/↓) без повторного выбора.
+        preview_rows = [
+            i
+            for i, loc in enumerate(self._preview_map)
+            if loc is not None and loc[0] == bi and loc[1] in moved_ris
+        ]
+        self._preview_restore_selection(preview_rows)
+
+    def _preview_restore_selection(self, preview_rows, current_col=0):
+        """Выделяет указанные строки таблицы и ставит фокус на первую.
+
+        Нужно после перестройки таблицы (перемещение строк), чтобы
+        выделение и фокус не сбрасывались.
+        """
+        rows = [r for r in preview_rows if 0 <= r < self.preview.rowCount()]
+        if not rows:
+            return
+        col_count = self.preview.columnCount()
+        model = self.preview.model()
+        sel = self.preview.selectionModel()
+        self.preview.blockSignals(True)
+        try:
+            if model is not None and sel is not None and col_count > 0:
+                sel.clearSelection()
+                for r in rows:
+                    tl = model.index(r, 0)
+                    br = model.index(r, col_count - 1)
+                    sel.select(QItemSelection(tl, br), _QT_SELECT_FLAG)
+            col = current_col if 0 <= current_col < col_count else 0
+            self.preview.setCurrentCell(rows[0], col)
+        finally:
+            self.preview.blockSignals(False)
+        item = self.preview.item(rows[0], 0)
+        if item is not None:
+            self.preview.scrollToItem(item)
+        self.preview.setFocus()
 
     def _preview_delete_selected_rows(self, bi, block_rows):
         """Удаляет выделенные строки из блока."""
@@ -6651,7 +6706,11 @@ class ImportDialog(QDialog):
         Полная пересборка через _rebuild_from_raw не делается: она бы
         сбросила ручную привязку колонок. Здесь достаточно обновить
         плоский список строк и перерисовать оба превью.
+        В режиме ручного ввода строки перенумеровываются по порядку
+        («Имя вершины» при этом сохраняется).
         """
+        if self._manual_entry:
+            self._manual_entry_renumber()
         self.rows = [r for b in self.data_blocks for r in b]
         self._update_crs_warning()
         self._fill_preview()

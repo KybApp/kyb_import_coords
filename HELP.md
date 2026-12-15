@@ -300,16 +300,19 @@ shows `File 2 of 5: name.csv`.
 **Empty table:** right click or the `Insert` key adds the first row.
 In manual-entry mode the source columns are created automatically:
 `No.`, `Vertex name` and the coordinates according to the current CRS
-and order settings. `No.` is a read-only counter, `Vertex name` is editable
-(default equals the number).
+and order settings. `No.` is a read-only counter and is renumbered 1..N
+after adding, deleting or moving rows; `Vertex name` is editable and keeps
+user values (an empty name gets the row number as default).
 
 **Moving/deleting:** only contiguous rows from the same block can be moved
 or deleted. Example: rows 2 and 3 can be moved together, rows 2 and 4 cannot.
 For non-contiguous rows the Move and Delete items are disabled (no warning).
+After moving, the selection and focus stay on the moved rows, so
+`Ctrl+↑` / `Ctrl+↓` can be pressed repeatedly.
 
 **Hotkeys:** `Insert` — add row above, `Ctrl+Insert` — add row below,
-`Ctrl+↑` / `Ctrl+↓` — move rows up/down, `Del` — delete rows,
-`Ctrl+C` — copy selection.
+`Ctrl+↑` / `Ctrl+↓` — move rows up/down, `Ctrl+C` — copy selection.
+Rows are deleted via the context menu (no hotkey).
 
 Row edits are applied to the data and immediately reflected on the map.
 
