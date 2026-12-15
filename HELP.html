@@ -111,9 +111,13 @@ means "to the end".</p>
 <h3>Encoding and Delimiter</h3>
 <p><code>UTF-8</code>, <code>CP1251</code>, <code>UTF-16</code>. Default is UTF-8.
 Delimiter: <code>auto</code> (default), <code>tab</code>, <code>comma</code>, <code>semicolon</code>, <code>space</code>.</p>
-<p>Auto mode picks the most stable delimiter from the first 15 rows.
+<p>Auto mode picks the most stable delimiter from the first 15 rows; when two
+delimiters are equally stable, the one giving more numeric cells wins
+(so a decimal comma inside numbers is not taken for a column separator).
 If the manually selected delimiter does not fit and data cannot be
-recognized as coordinates, the plugin suggests switching to a suitable one.</p>
+recognized as coordinates, the plugin suggests switching to a suitable one.
+Changing the delimiter re-parses all loaded text files (also in multi-file
+and ZIP loading); Excel sources are kept as is.</p>
 <h3>Order / Axes</h3>
 <p>Only one of the two toggles is shown:</p>
 <ul>

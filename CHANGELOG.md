@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.4] - 2026-12-15
+### Fixed
+- Delimiter change now re-parses all loaded text files after multi-file / ZIP loading (`_multi_sources` keeps raw texts and Excel blocks; `_reload_multi_sources_by_delimiter()`). Previously the table did not change because `_source_text` was empty for multi-file loads. Excel sources are kept as is.
+- Auto delimiter detection: with equal consistency the delimiter giving more numeric cells wins — a decimal comma inside numbers (`443519,97`) is no longer taken for a column separator when a tab/semicolon delimiter is present.
+
+### Changed
+- Help (RU/EN): delimiter auto-detection and re-parsing on delimiter change documented (including multi-file and ZIP loading).
+
 ## [0.23.3] - 2026-12-15
 ### Fixed
 - Preview table: Ctrl+Insert now inserts a row below (the plain Insert check ran first, so Ctrl+Insert behaved as Insert).

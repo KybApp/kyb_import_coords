@@ -1466,6 +1466,10 @@ class ImportDialog(QDialog):
         self.headers = []
         self.detected_format = FMT_DECIMAL
         self._source_text = ""
+        # Исходники многофайловой загрузки: список («text», имя, текст) и
+        # («blocks», имя, блоки). Нужны для переразбора при смене
+        # разделителя (как _source_text для одного файла).
+        self._multi_sources = []
         self._temp_layer = None
         self._saved_vnum_col = ""
         # Признак ручного ввода данных (строки добавлены через контекстное
@@ -3716,11 +3720,13 @@ class ImportDialog(QDialog):
             combo.setCurrentIndex(col + 1)
             combo.blockSignals(False)
 
-    def _load_multi_sources(self, sources):
+    def _load_multi_sources(self, sources, multi_entries=None):
         """Объединяет несколько файлов в одну таблицу.
 
         Структуры файлов должны совпадать. Исходные колонки сохраняются
         в порядке и виде, как в файлах; границы файлов сохраняются.
+        multi_entries — исходники файлов (тексты/блоки) для переразбора
+        при смене разделителя.
         """
         ctx = "ImportDialog"
         normalized, problem = self._validate_multi_sources(sources)
@@ -3737,6 +3743,7 @@ class ImportDialog(QDialog):
             return
 
         self._reset_before_load()
+        self._multi_sources = list(multi_entries) if multi_entries else []
 
         first = normalized[0][1]
         headers = list(first["headers"])
@@ -3843,12 +3850,16 @@ class ImportDialog(QDialog):
         """Читает отмеченные ключи в источники (текст/Excel) и spatial.
 
         Ключи: ("local", path) или ("zipmember", zip_path, member).
-        Возвращает (sources, spatial): sources — [(имя, blocks)],
-        spatial — список ключей пространственных файлов.
+        Возвращает (sources, spatial, entries):
+            sources — [(имя, blocks)],
+            spatial — список ключей пространственных файлов,
+            entries — исходники для переразбора при смене разделителя:
+                      («text», имя, текст) / («blocks», имя, blocks).
         """
         ctx = "ImportDialog"
         sources = []
         spatial = []
+        entries = []
         total = len(keys)
         try:
             for idx, key in enumerate(keys, 1):
@@ -3871,6 +3882,7 @@ class ImportDialog(QDialog):
                         blocks = self._read_excel_via_ogr(path)
                         if blocks:
                             sources.append((name, blocks))
+                            entries.append(("blocks", name, blocks))
                     elif ext in (".csv", ".txt", ".tab"):
                         text = None
                         try:
@@ -3886,6 +3898,7 @@ class ImportDialog(QDialog):
                         blocks = self._parse_text_any(text) if text else None
                         if blocks:
                             sources.append((name, blocks))
+                            entries.append(("text", name, text))
                     elif ext in (".shp", ".geojson", ".json", ".kml", ".gpkg"):
                         spatial.append(key)
                     continue
@@ -3909,6 +3922,7 @@ class ImportDialog(QDialog):
                     blocks = self._parse_text_any(text)
                     if blocks:
                         sources.append((name, blocks))
+                        entries.append(("text", name, text))
                 elif ext in (".xls", ".xlsx", ".ods"):
                     import tempfile
 
@@ -3921,11 +3935,12 @@ class ImportDialog(QDialog):
                         self._delete_temp(tmp_path)
                     if blocks:
                         sources.append((name, blocks))
+                        entries.append(("blocks", name, blocks))
                 elif ext in (".shp", ".geojson", ".json", ".kml", ".gpkg"):
                     spatial.append(key)
         finally:
             self._progress_hide()
-        return sources, spatial
+        return sources, spatial, entries
 
     def _load_spatial_key(self, key):
         """Загружает пространственный файл (обычный или из архива)."""
@@ -3962,13 +3977,13 @@ class ImportDialog(QDialog):
         if names:
             self.file_edit.setText("; ".join(names))
         if prepared is not None:
-            sources, spatial = prepared
+            sources, spatial, entries = prepared
         else:
-            sources, spatial = self._collect_sources_by_keys(keys)
+            sources, spatial, entries = self._collect_sources_by_keys(keys)
         if sources:
             self._progress_show(tr(ctx, "Подготовка предпросмотра…"))
             try:
-                self._load_multi_sources(sources)
+                self._load_multi_sources(sources, multi_entries=entries)
             finally:
                 self._progress_hide()
         elif spatial:
@@ -3980,9 +3995,9 @@ class ImportDialog(QDialog):
         cache = {}
 
         def validate(selected):
-            sources, spatial = self._collect_sources_by_keys(selected)
+            sources, spatial, entries = self._collect_sources_by_keys(selected)
             if not sources:
-                cache["prepared"] = (sources, spatial)
+                cache["prepared"] = (sources, spatial, entries)
                 return None
             normalized, problem = self._validate_multi_sources(sources)
             if not normalized:
@@ -3992,7 +4007,7 @@ class ImportDialog(QDialog):
                 )
             if problem is not None:
                 return self._structure_warning_text(normalized, problem)
-            cache["prepared"] = (sources, spatial)
+            cache["prepared"] = (sources, spatial, entries)
             return None
 
         selected = self._show_file_list_dialog(
@@ -4195,6 +4210,7 @@ class ImportDialog(QDialog):
         self.rows = []
         self.headers = []
         self._source_text = ""
+        self._multi_sources = []
         self._manual_entry = False
 
         self.spatial_data = []
@@ -4244,6 +4260,7 @@ class ImportDialog(QDialog):
         """Полностью очищает форму и превью."""
         self.file_edit.clear()
         self._source_text = ""
+        self._multi_sources = []
         # Сбрасываем пространственный вход.
         self.spatial_data = []
         self._is_spatial_input = False
@@ -4315,8 +4332,10 @@ class ImportDialog(QDialog):
         """Автоопределение разделителя.
 
         Для каждого кандидата считаем число колонок в первых строках.
-        Побеждает самый стабильный. Если ни один не дал ≥2 колонок,
-        возвращается таб.
+        Побеждает самый стабильный; при равной стабильности — тот, где
+        больше числовых ячеек (чтобы десятичная запятая внутри чисел не
+        принималась за разделитель колонок). Если ни один кандидат не дал
+        ≥2 колонок, возвращается таб.
         """
         lines = [line for line in text.splitlines() if line.strip()][:15]
         if not lines:
@@ -4324,18 +4343,27 @@ class ImportDialog(QDialog):
 
         candidates = ["\t", ",", ";", " "]
         best = "\t"
-        best_score = -1
+        best_score = None
 
         for d in candidates:
             counts = []
+            num_cells = 0
+            total_cells = 0
             for line in lines:
                 if d == " ":
-                    counts.append(len(line.split()))
+                    cells = line.split()
                 else:
                     try:
-                        counts.append(len(next(csv.reader([line], delimiter=d))))
+                        cells = next(csv.reader([line], delimiter=d))
                     except (csv.Error, ValueError):
-                        counts.append(0)
+                        cells = []
+                counts.append(len(cells))
+                for c in cells:
+                    c = str(c).strip().strip('"')
+                    if c:
+                        total_cells += 1
+                        if _is_num_or_hms(c):
+                            num_cells += 1
 
             multi = [c for c in counts if c > 1]
             if not multi:
@@ -4344,9 +4372,10 @@ class ImportDialog(QDialog):
             cnt = Counter(multi)
             top_count, top_freq = cnt.most_common(1)[0]
             consistency = top_freq / len(multi)
-            score = consistency * 100 + top_count
+            num_ratio = num_cells / total_cells if total_cells else 0.0
+            score = (consistency, num_ratio, top_count)
 
-            if score > best_score:
+            if best_score is None or score > best_score:
                 best_score = score
                 best = d
 
@@ -5147,28 +5176,65 @@ class ImportDialog(QDialog):
         )
         self._source_text = ""
 
+    def _clear_after_reparse(self):
+        """Очищает таблицу и превью, если после переразбора нет данных."""
+        self.blocks = []
+        self.data_blocks = []
+        self.rows = []
+        self.headers = []
+        self.preview.clear()
+        self.preview.setRowCount(0)
+        self.preview.setColumnCount(0)
+        self.format_label.setText(tr("ImportDialog", "Формат: —"))
+        self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
+        self._clear_rubber()
+        self._clear_temp_layer()
+        try:
+            self.map_canvas.refresh()
+        except Exception as e:  # noqa: BLE001 — слот не должен ронять плагин
+            _log_ignored_exception(e, "некритичная ошибка")
+
+    def _parse_text_with_key(self, text, key):
+        """Текст → блоки строго выбранным разделителем (без автоподбора)."""
+        if key == "авто":
+            d = self._detect_delimiter(text)
+        else:
+            d = DELIMS.get(key) or "\t"
+        return self._parse_text(text, d)
+
+    def _reload_multi_sources_by_delimiter(self):
+        """Переразбирает несколько файлов выбранным разделителем.
+
+        Текстовые источники разбираются строго выбранным разделителем
+        (режим «авто» — по каждому файлу отдельно), Excel-источники
+        остаются как есть.
+        """
+        key = _delim_key(self.delim.currentText())
+        entries = list(self._multi_sources)
+        sources = []
+        for kind, name, payload in entries:
+            if kind == "text":
+                blocks = self._parse_text_with_key(payload, key)
+            else:
+                blocks = payload
+            if blocks:
+                sources.append((name, blocks))
+        if not sources:
+            self._clear_after_reparse()
+            return
+        self._load_multi_sources(sources, multi_entries=entries)
+
     def _reload_from_source(self):
         """Пересобирает таблицу при смене разделителя из сохранённого текста."""
+        if self._multi_sources:
+            self._reload_multi_sources_by_delimiter()
+            return
         if not self._source_text:
             return
         delim = self._current_delim()
         blocks = self._parse_text(self._source_text, delim)
         if not blocks:
-            self.blocks = []
-            self.data_blocks = []
-            self.rows = []
-            self.headers = []
-            self.preview.clear()
-            self.preview.setRowCount(0)
-            self.preview.setColumnCount(0)
-            self.format_label.setText(tr("ImportDialog", "Формат: —"))
-            self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
-            self._clear_rubber()
-            self._clear_temp_layer()
-            try:
-                self.map_canvas.refresh()
-            except Exception as e:  # noqa: BLE001 — слот не должен ронять плагин
-                _log_ignored_exception(e, "некритичная ошибка")
+            self._clear_after_reparse()
             return
         self.blocks = blocks
         self._rebuild_from_raw()

@@ -126,9 +126,13 @@ means "to the end".
 `UTF-8`, `CP1251`, `UTF-16`. Default is UTF-8.
 Delimiter: `auto` (default), `tab`, `comma`, `semicolon`, `space`.
 
-Auto mode picks the most stable delimiter from the first 15 rows.
+Auto mode picks the most stable delimiter from the first 15 rows; when two
+delimiters are equally stable, the one giving more numeric cells wins
+(so a decimal comma inside numbers is not taken for a column separator).
 If the manually selected delimiter does not fit and data cannot be
 recognized as coordinates, the plugin suggests switching to a suitable one.
+Changing the delimiter re-parses all loaded text files (also in multi-file
+and ZIP loading); Excel sources are kept as is.
 
 ### Order / Axes
 
