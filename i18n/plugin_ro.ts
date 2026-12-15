@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>grade</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>metri</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>nedeterminat</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>Importă date</translation>
     </message>
@@ -279,6 +291,78 @@ Este posibil ca SRC-ul sursă să fie greșit. Verificați.</translation>
       <translation>m²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>format diferit al coordonatelor</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>tip diferit de coordonate (grade / proiectat)</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>număr diferit de coloane</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>poziție diferită a coloanelor de coordonate</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>antete diferite</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: coloane — {cols}, coordonate — {coords}, tip — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>Fișierele nu pot fi încărcate împreună: au o structură de tabel diferită ({reason}).
+
+{details}
+
+Selectați fișiere cu aceeași structură sau încărcați-le separat.</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>structura nu corespunde</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>Structură de fișiere diferită</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>Nu există date</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>Nu s-au putut analiza coordonatele din fișierele selectate.</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>Format: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>Antete: da</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>Antete: nu</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>Fișierul {idx} din {total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>Se pregătește previzualizarea…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>Fișier</translation>
     </message>
@@ -287,12 +371,28 @@ Este posibil ca SRC-ul sursă să fie greșit. Verificați.</translation>
       <translation>Toate cele acceptate (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Text (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Spațiale (*.shp *.geojson *.json *.kml *.gpkg);;Arhive (*.zip);;Toate fișierele (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>Gol</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>Selectați fișiere</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>Fișiere selectate: {count}. Bifați cele de încărcat:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>Salvare în GeoPackage</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>Se citește fișierul…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@ Este posibil ca SRC-ul sursă să fie greșit. Verificați.</translation>
     <message>
       <source>файл «{path}»</source>
       <translation>fișierul «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>Gol</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@ Deschideți fișierul în Excel/LibreOffice și salvați-l ca .csv.</translation
     <message>
       <source>данные</source>
       <translation>date</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>Nu există date</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@ Cauze posibile:
       <translation>Entități încărcate: {total} (straturi după tip: {layers})</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Fișierul «{name}» nu este o arhivă ZIP validă.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Nu s-a putut citi arhiva:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>Arhivă goală</translation>
     </message>
@@ -415,26 +517,16 @@ Formate acceptate:
   • Spațiale: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>arhiva «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>Fișierul «{name}» nu este o arhivă ZIP validă.</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>Nu s-a putut citi arhiva:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>Selectarea fișierelor din arhivă</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>Arhiva conține {count} fișiere. Selectați-le pe cele de încărcat:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>Primul rând de date</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@ Exemple:
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>Antete: da</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>Antete: nu</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>Format: {fmt} ({units})</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>coloanele de coordonate nu sunt selectate</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>Coord.1 = {value} — nu este un număr</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>Coord.2 = {value} — nu este un număr</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@ Exemple:
       <translation>... vârfuri ascunse: {count} ...</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... rânduri ascunse: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ Nr.</translation>
     </message>
@@ -657,24 +733,8 @@ Exemple:
       <translation>Șterge</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>Rânduri neadiacente</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Nu se pot șterge rânduri neadiacente.
-
-Selectați rânduri consecutive fără întreruperi.</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Nu se pot muta rânduri neadiacente.
-
-Selectați rânduri consecutive fără întreruperi.</translation>
+      <source>Имя вершины</source>
+      <translation>Nume vârf</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@ Corectați datele sursă și încărcați din nou.</translation>
       <translation>Est, Nord</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>grade</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>metri</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>minute = {value} (trebuie să fie &lt; 60)</translation>
     </message>
@@ -922,6 +990,14 @@ Corectați datele sursă și încărcați din nou.</translation>
     <message>
       <source>не число внутри ГМС</source>
       <translation>nu este un număr în interiorul GMS</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>valoare goală</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>nu este o coordonată</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@ Corectați datele sursă și încărcați din nou.</translation>
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>Pentru coordonatele rectangulare (metri), formatul GMS nu se aplică.</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>Setări tabel</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>Max. rânduri per obiect:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>Max. obiecte în previzualizare:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>Limitele se aplică doar tabelului de previzualizare. Harta și importul folosesc toate datele.</translation>
     </message>
     <message>
       <source>Сбросить</source>

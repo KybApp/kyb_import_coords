@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>градустар</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>метрлер</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>анықталмаған</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>Деректерді импорттау</translation>
     </message>
@@ -279,6 +291,78 @@
       <translation>м²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>координат жазу пішімі әртүрлі</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>координат түрі әртүрлі (градустар / жазық)</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>баған саны әртүрлі</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>координат бағандарының орналасуы әртүрлі</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>тақырыптар әртүрлі</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: бағандар — {cols}, координаттар — {coords}, түрі — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>Файлдарды бірге жүктеу мүмкін емес: олардың кесте құрылымы әртүрлі ({reason}).
+
+{details}
+
+Құрылымы бірдей файлдарды таңдаңыз немесе оларды бір-бірлеп жүктеңіз.</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>құрылым сәйкес келмейді</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>Файлдардың құрылымы әртүрлі</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>Деректер жоқ</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>Таңдалған файлдардағы координаттарды талдау мүмкін болмады.</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>Пішім: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>Тақырыптар: бар</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>Тақырыптар: жоқ</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>Файл {idx}/{total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>Алдын ала қарау дайындалуда…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>Файл</translation>
     </message>
@@ -287,12 +371,28 @@
       <translation>Барлық қолдау көрсетілетін (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Мәтіндік (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Кеңістіктік (*.shp *.geojson *.json *.kml *.gpkg);;Мұрағаттар (*.zip);;Барлық файлдар (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>Бос</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>Файлдарды таңдау</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>Таңдалған файлдар: {count}. Жүктелетіндерін белгілеңіз:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>GeoPackage-ке сақтау</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>Файл оқылуда…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@
     <message>
       <source>файл «{path}»</source>
       <translation>«{path}» файлы</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>Бос</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@
     <message>
       <source>данные</source>
       <translation>деректер</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>Деректер жоқ</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@
       <translation>Жүктелген нысандар: {total} (түрлері бойынша қабаттар: {layers})</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>«{name}» файлы жарамды ZIP мұрағаты емес.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Мұрағатты оқу мүмкін болмады:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>Бос мұрағат</translation>
     </message>
@@ -415,26 +517,16 @@
   • Кеңістіктік: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>мұрағат «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>«{name}» файлы жарамды ZIP мұрағаты емес.</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>Мұрағатты оқу мүмкін болмады:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>Мұрағаттан файлдарды таңдау</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>Мұрағатта {count} файл бар. Жүктеу керектерін таңдаңыз:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>Деректердің бірінші жолы</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>Тақырыптар: бар</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>Тақырыптар: жоқ</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>Пішім: {fmt} ({units})</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>координата бағандары таңдалмаған</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>Коорд.1 = {value} — сан емес</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>Коорд.2 = {value} — сан емес</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@
       <translation>... жасырылған төбелер: {count} ...</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... жасырылған жолдар: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ №</translation>
     </message>
@@ -657,24 +733,8 @@
       <translation>Жою</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>Көршілес емес жолдар</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Көршілес емес жолдарды жою мүмкін емес.
-
-Үзіліссіз қатар тұрған жолдарды таңдаңыз.</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Көршілес емес жолдарды жылжыту мүмкін емес.
-
-Үзіліссіз қатар тұрған жолдарды таңдаңыз.</translation>
+      <source>Имя вершины</source>
+      <translation>Төбе атауы</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@
       <translation>Шығыс, Солтүстік</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>градустар</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>метрлер</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>минут = {value} (60-тан кіші болуы керек)</translation>
     </message>
@@ -922,6 +990,14 @@
     <message>
       <source>не число внутри ГМС</source>
       <translation>ГМС ішінде сан емес</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>бос мән</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>координатқа ұқсамайды</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>Тікбұрышты координаттар (метрлер) үшін ГМС пішімі қолданылмайды.</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>Кесте параметрлері</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>Нысанға арналған жолдар санының максимумы:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>Алдын ала қараудағы нысандар санының максимумы:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>Шектеулер тек алдын ала қарау кестесіне қолданылады. Карта мен импорт барлық деректерді пайдаланады.</translation>
     </message>
     <message>
       <source>Сбросить</source>

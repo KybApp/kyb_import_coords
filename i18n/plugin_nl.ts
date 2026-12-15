@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>graden</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>meter</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>niet bepaald</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>Gegevens importeren</translation>
     </message>
@@ -279,6 +291,78 @@ Mogelijk is het bron-CRS onjuist. Controleer de keuze.</translation>
       <translation>m²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>verschillend coördinatenformaat</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>verschillend coördinatentype (graden / vlak)</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>verschillend aantal kolommen</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>verschillende positie van coördinaatkolommen</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>verschillende koppen</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: kolommen — {cols}, coördinaten — {coords}, type — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>Kan de bestanden niet samen laden: ze hebben een verschillende tabelstructuur ({reason}).
+
+{details}
+
+Selecteer bestanden met dezelfde structuur of laad ze afzonderlijk.</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>structuur komt niet overeen</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>Verschillende bestandsstructuur</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>Geen gegevens</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>Kan de coördinaten in de geselecteerde bestanden niet parseren.</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>Formaat: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>Kopteksten: ja</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>Kopteksten: nee</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>Bestand {idx} van {total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>Voorvertoning voorbereiden…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>Bestand</translation>
     </message>
@@ -287,12 +371,28 @@ Mogelijk is het bron-CRS onjuist. Controleer de keuze.</translation>
       <translation>Alle ondersteunde (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Tekst (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Ruimtelijk (*.shp *.geojson *.json *.kml *.gpkg);;Archieven (*.zip);;Alle bestanden (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>Leeg</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>Bestanden selecteren</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>Geselecteerde bestanden: {count}. Vink de te laden bestanden aan:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>Opslaan in GeoPackage</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>Bestand lezen…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@ Mogelijk is het bron-CRS onjuist. Controleer de keuze.</translation>
     <message>
       <source>файл «{path}»</source>
       <translation>bestand «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>Leeg</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@ Open het bestand in Excel/LibreOffice en sla het op als .csv.</translation>
     <message>
       <source>данные</source>
       <translation>gegevens</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>Geen gegevens</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@ Mogelijke oorzaken:
       <translation>Geladen objecten: {total} (lagen per type: {layers})</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Bestand «{name}» is geen geldig ZIP-archief.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Archief kon niet worden gelezen:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>Leeg archief</translation>
     </message>
@@ -415,26 +517,16 @@ Ondersteunde formaten:
   • Ruimtelijk: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>archief «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>Bestand «{name}» is geen geldig ZIP-archief.</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>Archief kon niet worden gelezen:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>Bestanden uit archief selecteren</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>Het archief bevat {count} bestanden. Selecteer degene die u wilt laden:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>Eerste gegevensrij</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@ Voorbeelden:
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>Kopteksten: ja</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>Kopteksten: nee</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>Formaat: {fmt} ({units})</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>coördinaatkolommen zijn niet geselecteerd</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>Coörd.1 = {value} — geen getal</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>Coörd.2 = {value} — geen getal</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@ Voorbeelden:
       <translation>... verborgen hoekpunten: {count} ...</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... verborgen rijen: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ Nr.</translation>
     </message>
@@ -657,24 +733,8 @@ Voorbeelden:
       <translation>Verwijderen</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>Niet-aaneengesloten rijen</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Niet-aaneengesloten rijen kunnen niet worden verwijderd.
-
-Selecteer rijen die zonder onderbreking op elkaar volgen.</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Niet-aaneengesloten rijen kunnen niet worden verplaatst.
-
-Selecteer rijen die zonder onderbreking op elkaar volgen.</translation>
+      <source>Имя вершины</source>
+      <translation>Hoekpuntnaam</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@ Corrigeer de brongegevens en laad opnieuw.</translation>
       <translation>Oost, Noord</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>graden</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>meter</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>minuten = {value} (moeten &lt; 60 zijn)</translation>
     </message>
@@ -922,6 +990,14 @@ Corrigeer de brongegevens en laad opnieuw.</translation>
     <message>
       <source>не число внутри ГМС</source>
       <translation>geen getal binnen GMS</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>lege waarde</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>geen coördinaat</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@ Corrigeer de brongegevens en laad opnieuw.</translation>
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>Voor rechthoekige coördinaten (meters) wordt het GMS-formaat niet toegepast.</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>Tabelinstellingen</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>Max. rijen per object:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>Max. objecten in voorvertoning:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>De limieten gelden alleen voor de voorvertoningstabel. De kaart en import gebruiken alle gegevens.</translation>
     </message>
     <message>
       <source>Сбросить</source>

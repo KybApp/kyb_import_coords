@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>gradi</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>metri</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>non determinato</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>Importa dati</translation>
     </message>
@@ -279,6 +291,78 @@ Il SRC di origine potrebbe essere errato. Verifica.</translation>
       <translation>m²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>formato delle coordinate diverso</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>tipo di coordinate diverso (gradi / proiettate)</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>numero di colonne diverso</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>posizione diversa delle colonne delle coordinate</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>intestazioni diverse</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: colonne — {cols}, coordinate — {coords}, tipo — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>Impossibile caricare i file insieme: hanno una struttura della tabella diversa ({reason}).
+
+{details}
+
+Seleziona file con la stessa struttura o caricali separatamente.</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>struttura non corrispondente</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>Struttura dei file diversa</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>Nessun dato</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>Impossibile analizzare le coordinate nei file selezionati.</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>Formato: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>Intestazioni: sì</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>Intestazioni: no</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>File {idx} di {total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>Preparazione dell'anteprima…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>File</translation>
     </message>
@@ -287,12 +371,28 @@ Il SRC di origine potrebbe essere errato. Verifica.</translation>
       <translation>Tutti i supportati (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Testo (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Spaziali (*.shp *.geojson *.json *.kml *.gpkg);;Archivi (*.zip);;Tutti i file (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>Vuoto</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>Seleziona file</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>File selezionati: {count}. Seleziona quelli da caricare:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>Salva in GeoPackage</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>Lettura del file…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@ Il SRC di origine potrebbe essere errato. Verifica.</translation>
     <message>
       <source>файл «{path}»</source>
       <translation>file «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>Vuoto</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@ Aprire il file in Excel/LibreOffice e salvare come .csv.</translation>
     <message>
       <source>данные</source>
       <translation>dati</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>Nessun dato</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@ Possibili cause:
       <translation>Oggetti caricati: {total} (layer per tipo: {layers})</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Il file «{name}» non è un archivio ZIP valido.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Impossibile leggere l'archivio:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>Archivio vuoto</translation>
     </message>
@@ -415,26 +517,16 @@ Formati supportati:
   • Spaziali: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>archivio «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>Il file «{name}» non è un archivio ZIP valido.</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>Impossibile leggere l'archivio:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>Selezione file dall'archivio</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>L'archivio contiene {count} file. Seleziona quelli da caricare:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>Prima riga di dati</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@ Esempi:
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>Intestazioni: sì</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>Intestazioni: no</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>Formato: {fmt} ({units})</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>le colonne delle coordinate non sono selezionate</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>Coord.1 = {value} — non è un numero</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>Coord.2 = {value} — non è un numero</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@ Esempi:
       <translation>... vertici nascosti: {count} ...</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... righe nascoste: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ N.</translation>
     </message>
@@ -657,24 +733,8 @@ Esempi:
       <translation>Elimina</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>Righe non contigue</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Impossibile eliminare righe non contigue.
-
-Seleziona righe consecutive senza interruzioni.</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Impossibile spostare righe non contigue.
-
-Seleziona righe consecutive senza interruzioni.</translation>
+      <source>Имя вершины</source>
+      <translation>Nome del vertice</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@ Correggere i dati di origine e ricaricare.</translation>
       <translation>Est, Nord</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>gradi</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>metri</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>minuti = {value} (devono essere &lt; 60)</translation>
     </message>
@@ -922,6 +990,14 @@ Correggere i dati di origine e ricaricare.</translation>
     <message>
       <source>не число внутри ГМС</source>
       <translation>non è un numero dentro GMS</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>valore vuoto</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>non è una coordinata</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@ Correggere i dati di origine e ricaricare.</translation>
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>Per le coordinate rettangolari (metri) il formato DMS non viene applicato.</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>Impostazioni tabella</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>Righe max. per oggetto:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>Oggetti max. nell'anteprima:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>I limiti si applicano solo alla tabella di anteprima. Mappa e importazione usano tutti i dati.</translation>
     </message>
     <message>
       <source>Сбросить</source>

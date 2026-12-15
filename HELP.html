@@ -57,6 +57,26 @@ Right side — settings blocks:</p>
 <h3>«From clipboard» button</h3>
 <p>Takes text from the system clipboard. Useful when data is
 copied from Excel, a browser, or another document.</p>
+<h3>ZIP archives and multiple files</h3>
+<p>A <code>.zip</code> archive or several selected files/archives open the same file-selection
+dialog. The tree lists every file — ordinary files and files inside each
+archive (archive path → folders → files). Each supported file (ordinary or
+inside an archive) is shown with the <strong>first data row</strong> — the first row where a
+coordinate pair is recognised (headers and empty rows are skipped; for Excel
+files the first records are read via GDAL/OGR). This helps tell apart similar
+files (e.g. the same coordinates in different zones). Only the checked files
+are loaded. Each file is parsed separately (its own headers,
+delimiter and coordinate columns) and the data is merged into one table; file
+boundaries are kept, so features from different files are not merged.
+Columns keep their original order and values; coordinate columns are found by
+their X/Y headers first (Долгота/Широта, North/East, Новый X/Новый Y), and
+counter/id columns (Номер, №, id) are never treated as coordinates.
+If the selected files have a different structure (column count, coordinate
+columns, coordinate format, coordinate type — degrees vs projected — or
+headers), a warning lists each file's structure. After OK the file-selection
+dialog opens again with the same check marks: deselect a file, select only
+one, or cancel. The table, map and file field stay unchanged until a valid
+selection is confirmed.</p>
 <h3>Source CRS</h3>
 <p>Coordinate system of the input data. Selected via the standard
 QGIS dialog. Supported:</p>
@@ -221,16 +241,41 @@ Source columns (if any) are shown on the left, computed columns on the right:</p
 </table>
 <p>Area and length are filled <strong>only in the first row of a feature</strong>.
 Other vertices — coordinates only.</p>
-<h3>Vertex limit</h3>
-<p>For each feature no more than 80 vertices are shown. If there are more,
-instead of the rest a gray row <code>... vertices hidden: N ...</code> is shown.
-This lets you see all features even if one of them is very long.</p>
+<h3>Preview limits</h3>
+<p>Two limits apply to the preview table (both configurable in the «⚙» settings,
+<em>Table settings</em> group):</p>
+<ul>
+<li><strong>max rows per feature</strong> — 80 by default; the rest collapse into a gray row
+  <code>... vertices hidden: N ...</code>;</li>
+<li><strong>max features in preview</strong> — 100 by default; rows of the remaining features
+  collapse into <code>... rows hidden: N ...</code>.</li>
+</ul>
+<p>Hidden rows remain in the data and are fully used for preview-map drawing
+and import.</p>
+<h3>Loading progress</h3>
+<p>While a file or archive is being read, a progress bar is shown at the bottom
+of the window. For several files (multiple selection or a ZIP archive) it
+shows <code>File 2 of 5: name.csv</code>.</p>
 <h3>Context menu (right click)</h3>
 <ul>
 <li><strong>Copy</strong> — selected cells to clipboard as TSV (pastes into Excel);</li>
-<li><strong>Add row</strong> — empty row after the current one;</li>
-<li><strong>Delete row</strong> — remove the current row.</li>
+<li><strong>Add row above</strong> — insert an empty row before the current one;</li>
+<li><strong>Add row below</strong> — insert an empty row after the current one;</li>
+<li><strong>Move up</strong> — move the selected rows up;</li>
+<li><strong>Move down</strong> — move the selected rows down;</li>
+<li><strong>Delete</strong> — remove the selected rows.</li>
 </ul>
+<p><strong>Empty table:</strong> right click or the <code>Insert</code> key adds the first row.
+In manual-entry mode the source columns are created automatically:
+<code>No.</code>, <code>Vertex name</code> and the coordinates according to the current CRS
+and order settings. <code>No.</code> is a read-only counter, <code>Vertex name</code> is editable
+(default equals the number).</p>
+<p><strong>Moving/deleting:</strong> only contiguous rows from the same block can be moved
+or deleted. Example: rows 2 and 3 can be moved together, rows 2 and 4 cannot.
+For non-contiguous rows the Move and Delete items are disabled (no warning).</p>
+<p><strong>Hotkeys:</strong> <code>Insert</code> — add row above, <code>Ctrl+Insert</code> — add row below,
+<code>Ctrl+↑</code> / <code>Ctrl+↓</code> — move rows up/down, <code>Del</code> — delete rows,
+<code>Ctrl+C</code> — copy selection.</p>
 <p>Row edits are applied to the data and immediately reflected on the map.</p>
 <p><strong>Ctrl+C</strong> copies the whole current selection (row, rectangle, Ctrl+click multi-select) — same as the menu item.</p>
 <hr />
@@ -241,7 +286,8 @@ This lets you see all features even if one of them is very long.</p>
 - Coordinate format: <code>Decimal</code> or <code>DMS</code>;
 - Degree precision (decimal places);
 - Second precision (for DMS);
-- Meter precision.</p>
+- Meter precision;
+- Table settings: max rows per feature and max features in preview.</p>
 <p>Changes are applied to the table immediately after «OK».
 Rounding is visual only — full values go into the layer.</p>
 <h3>In the "Geometry" block (Display)</h3>

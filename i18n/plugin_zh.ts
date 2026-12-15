@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>度</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>米</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>未确定</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>导入数据</translation>
     </message>
@@ -279,6 +291,78 @@
       <translation>m²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>坐标格式不同</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>坐标类型不同（度 / 平面）</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>列数不同</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>坐标列的位置不同</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>表头不同</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}：列数 — {cols}，坐标 — {coords}，类型 — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>无法一起加载这些文件：它们的表格结构不同（{reason}）。
+
+{details}
+
+请选择结构相同的文件，或分别加载。</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>结构不一致</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>文件结构不同</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>没有数据</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>无法解析所选文件中的坐标。</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>格式：{fmt}（{units}）</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>表头：有</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>表头：无</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>文件 {idx}/{total}：{file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>正在准备预览…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>文件</translation>
     </message>
@@ -287,12 +371,28 @@
       <translation>所有支持的格式 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;文本 (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;空间数据 (*.shp *.geojson *.json *.kml *.gpkg);;压缩包 (*.zip);;所有文件 (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>空</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>选择文件</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>已选择文件：{count}。请勾选要加载的文件：</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>保存到 GeoPackage</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>正在读取文件…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@
     <message>
       <source>файл «{path}»</source>
       <translation>文件 «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>空</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@
     <message>
       <source>данные</source>
       <translation>数据</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>没有数据</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@
       <translation>已加载要素：{total}（按类型分层：{layers}）</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>文件 «{name}» 不是有效的 ZIP 压缩包。</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>无法读取压缩包：
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>空压缩包</translation>
     </message>
@@ -415,26 +517,16 @@
   • 空间数据：.shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>压缩包 «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>文件 «{name}» 不是有效的 ZIP 压缩包。</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>无法读取压缩包：
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>选择压缩包中的文件</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>压缩包中有 {count} 个文件。请选择要加载的文件：</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>首行数据</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>表头：有</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>表头：无</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>格式：{fmt}（{units}）</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>未选择坐标列</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>坐标1 = {value} — 不是数字</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>坐标2 = {value} — 不是数字</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@
       <translation>…已隐藏顶点：{count}…</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... 已隐藏行：{count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ 编号</translation>
     </message>
@@ -657,24 +733,8 @@
       <translation>删除</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>不相邻的行</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>无法删除不相邻的行。
-
-请选择连续且无间隔的行。</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>无法移动不相邻的行。
-
-请选择连续且无间隔的行。</translation>
+      <source>Имя вершины</source>
+      <translation>顶点名称</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@
       <translation>东, 北</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>度</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>米</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>分 = {value}（必须 &lt; 60）</translation>
     </message>
@@ -922,6 +990,14 @@
     <message>
       <source>не число внутри ГМС</source>
       <translation>度分秒中包含非数字</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>空值</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>不是坐标</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>对于直角坐标（米），不适用度分秒格式。</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>表格设置</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>每个要素的最大行数：</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>预览中的最大要素数：</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>这些限制仅适用于预览表格。地图和导入使用全部数据。</translation>
     </message>
     <message>
       <source>Сбросить</source>

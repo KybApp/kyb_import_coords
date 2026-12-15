@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>度</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>メートル</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>未判定</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>データのインポート</translation>
     </message>
@@ -279,6 +291,78 @@
       <translation>m²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>座標の形式が異なります</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>座標の種類が異なります（度 / 平面）</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>列数が異なります</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>座標列の位置が異なります</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>ヘッダーが異なります</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: 列 — {cols}、座標 — {coords}、種別 — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>ファイルを一緒に読み込めません：テーブル構造が異なります（{reason}）。
+
+{details}
+
+同じ構造のファイルを選択するか、個別に読み込んでください。</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>構造が一致しません</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>ファイルの構造が異なります</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>データなし</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>選択したファイルの座標を解析できませんでした。</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>形式：{fmt}（{units}）</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>ヘッダー：あり</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>ヘッダー：なし</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>ファイル {idx}/{total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>プレビューを準備中…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>ファイル</translation>
     </message>
@@ -287,12 +371,28 @@
       <translation>サポートされているすべての形式 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;テキスト (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;空間データ (*.shp *.geojson *.json *.kml *.gpkg);;アーカイブ (*.zip);;すべてのファイル (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>空</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>ファイルを選択</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>選択されたファイル: {count}。読み込むファイルにチェックを入れてください:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>GeoPackage に保存</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>ファイルを読み込み中…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@
     <message>
       <source>файл «{path}»</source>
       <translation>ファイル «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>空</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@
     <message>
       <source>данные</source>
       <translation>データ</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>データなし</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@
       <translation>読み込んだ地物：{total}（タイプ別レイヤ：{layers}）</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>ファイル «{name}» は有効な ZIP アーカイブではありません。</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>アーカイブを読み込めませんでした:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>空のアーカイブ</translation>
     </message>
@@ -415,26 +517,16 @@
   • 空間データ: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>アーカイブ «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>ファイル «{name}» は有効な ZIP アーカイブではありません。</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>アーカイブを読み込めませんでした:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>アーカイブからファイルを選択</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>アーカイブには {count} 個のファイルがあります。読み込むものを選択してください:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>最初のデータ行</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>ヘッダー：あり</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>ヘッダー：なし</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>形式：{fmt}（{units}）</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>座標の列が選択されていません</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>座標1 = {value} — 数値ではありません</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>座標2 = {value} — 数値ではありません</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@
       <translation>… 非表示の頂点：{count} …</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... 非表示の行: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ 番号</translation>
     </message>
@@ -657,24 +733,8 @@
       <translation>削除</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>連続していない行</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>連続していない行は削除できません。
-
-途切れずに続く行を選択してください。</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>連続していない行は移動できません。
-
-途切れずに続く行を選択してください。</translation>
+      <source>Имя вершины</source>
+      <translation>頂点名</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@
       <translation>東, 北</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>度</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>メートル</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>分 = {value}（60 未満である必要があります）</translation>
     </message>
@@ -922,6 +990,14 @@
     <message>
       <source>не число внутри ГМС</source>
       <translation>度分秒内に数値以外が含まれています</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>空の値</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>座標ではありません</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>直角座標（メートル）には度分秒形式は適用されません。</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>テーブル設定</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>フィーチャあたりの最大行数:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>プレビューの最大フィーチャ数:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>制限はプレビュー表のみに適用されます。地図とインポートはすべてのデータを使用します。</translation>
     </message>
     <message>
       <source>Сбросить</source>

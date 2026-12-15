@@ -9,6 +9,9 @@ __pycache__/
 # Служебные файлы GigaCode
 .gigacode_vsc/
 
+# Служебные файлы Cline
+.clinerules/
+
 # Служебные файлы ОС
 .DS_Store
 Thumbs.db

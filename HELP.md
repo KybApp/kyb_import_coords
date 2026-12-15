@@ -59,6 +59,28 @@ Standard file picker. Filter offers:
 Takes text from the system clipboard. Useful when data is
 copied from Excel, a browser, or another document.
 
+### ZIP archives and multiple files
+
+A `.zip` archive or several selected files/archives open the same file-selection
+dialog. The tree lists every file — ordinary files and files inside each
+archive (archive path → folders → files). Each supported file (ordinary or
+inside an archive) is shown with the **first data row** — the first row where a
+coordinate pair is recognised (headers and empty rows are skipped; for Excel
+files the first records are read via GDAL/OGR). This helps tell apart similar
+files (e.g. the same coordinates in different zones). Only the checked files
+are loaded. Each file is parsed separately (its own headers,
+delimiter and coordinate columns) and the data is merged into one table; file
+boundaries are kept, so features from different files are not merged.
+Columns keep their original order and values; coordinate columns are found by
+their X/Y headers first (Долгота/Широта, North/East, Новый X/Новый Y), and
+counter/id columns (Номер, №, id) are never treated as coordinates.
+If the selected files have a different structure (column count, coordinate
+columns, coordinate format, coordinate type — degrees vs projected — or
+headers), a warning lists each file's structure. After OK the file-selection
+dialog opens again with the same check marks: deselect a file, select only
+one, or cancel. The table, map and file field stay unchanged until a valid
+selection is confirmed.
+
 ### Source CRS
 
 Coordinate system of the input data. Selected via the standard
@@ -247,17 +269,47 @@ Source columns (if any) are shown on the left, computed columns on the right:
 Area and length are filled **only in the first row of a feature**.
 Other vertices — coordinates only.
 
-### Vertex limit
+### Preview limits
 
-For each feature no more than 80 vertices are shown. If there are more,
-instead of the rest a gray row `... vertices hidden: N ...` is shown.
-This lets you see all features even if one of them is very long.
+Two limits apply to the preview table (both configurable in the «⚙» settings,
+*Table settings* group):
+
+- **max rows per feature** — 80 by default; the rest collapse into a gray row
+  `... vertices hidden: N ...`;
+- **max features in preview** — 100 by default; rows of the remaining features
+  collapse into `... rows hidden: N ...`.
+
+Hidden rows remain in the data and are fully used for preview-map drawing
+and import.
+
+### Loading progress
+
+While a file or archive is being read, a progress bar is shown at the bottom
+of the window. For several files (multiple selection or a ZIP archive) it
+shows `File 2 of 5: name.csv`.
 
 ### Context menu (right click)
 
 - **Copy** — selected cells to clipboard as TSV (pastes into Excel);
-- **Add row** — empty row after the current one;
-- **Delete row** — remove the current row.
+- **Add row above** — insert an empty row before the current one;
+- **Add row below** — insert an empty row after the current one;
+- **Move up** — move the selected rows up;
+- **Move down** — move the selected rows down;
+- **Delete** — remove the selected rows.
+
+**Empty table:** right click or the `Insert` key adds the first row.
+In manual-entry mode the source columns are created automatically:
+`No.`, `Vertex name` and the coordinates according to the current CRS
+and order settings. `No.` is a read-only counter, `Vertex name` is editable
+(default equals the number).
+
+**Moving/deleting:** only contiguous rows from the same block can be moved
+or deleted. Example: rows 2 and 3 can be moved together, rows 2 and 4 cannot.
+For non-contiguous rows the Move and Delete items are disabled (no warning).
+
+**Hotkeys:** `Insert` — add row above, `Ctrl+Insert` — add row below,
+`Ctrl+↑` / `Ctrl+↓` — move rows up/down, `Del` — delete rows,
+`Ctrl+C` — copy selection.
 
 Row edits are applied to the data and immediately reflected on the map.
 
@@ -275,7 +327,8 @@ Lets you choose:
 - Coordinate format: `Decimal` or `DMS`;
 - Degree precision (decimal places);
 - Second precision (for DMS);
-- Meter precision.
+- Meter precision;
+- Table settings: max rows per feature and max features in preview.
 
 Changes are applied to the table immediately after «OK».
 Rounding is visual only — full values go into the layer.

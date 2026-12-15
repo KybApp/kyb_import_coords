@@ -61,6 +61,7 @@ from qgis.PyQt.QtWidgets import (
     QLineEdit,
     QMenu,
     QMessageBox,
+    QProgressBar,
     QPushButton,
     QRadioButton,
     QSpinBox,
@@ -68,6 +69,8 @@ from qgis.PyQt.QtWidgets import (
     QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
+    QTreeWidget,
+    QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
@@ -188,6 +191,11 @@ HMS_RE = re.compile(
     r'^(-?\d+(?:[.,]\d+)?)°(\d+(?:[.,]\d+)?)[\'′](\d+(?:[.,]\d+)?)["″]$'
 )
 
+# Ручной ввод ГГММСС через пробел: "55 36 23.589".
+HMS_SPACE_RE = re.compile(
+    r"^\s*(-?\d+(?:[.,]\d+)?)[\s]+(\d+(?:[.,]\d+)?)[\s]+(\d+(?:[.,]\d+)?)\s*$"
+)
+
 FMT_DECIMAL = "decimal"
 FMT_HMS_ONE = "hms_one"
 FMT_HMS_THREE = "hms_three"
@@ -204,6 +212,24 @@ NUM_RATIO_MIN = 0.4
 # Сколько вершин показывать от каждого объекта.
 # Остальные сворачиваются в строку «... ещё N скрыто ...».
 MAX_VERTICES_PER_OBJECT = 80
+
+# Сколько объектов показывать в таблице предпросмотра.
+# Остальные строки сворачиваются в «... скрыто строк: N ...».
+MAX_PREVIEW_OBJECTS = 100
+
+SUPPORTED_FILE_EXT = {
+    ".csv",
+    ".txt",
+    ".tab",
+    ".xls",
+    ".xlsx",
+    ".ods",
+    ".shp",
+    ".geojson",
+    ".json",
+    ".kml",
+    ".gpkg",
+}
 
 SETTINGS_PREFIX = "KYB_import_coords/"
 
@@ -289,7 +315,163 @@ def parse_hms_one(text):
     s = _num(m.group(3))
     if d is None or mi is None or s is None:
         return None, tr("KYB", "не число внутри ГМС")
-    return _hms_to_dec(d, mi, s)
+    val, err = _hms_to_dec(d, mi, s)
+    # Сохраняем знак при «-0°» (в float -0.0 не < 0).
+    if val is not None and m.group(1).strip().startswith("-"):
+        val = -abs(val)
+    return val, err
+
+
+def _hms_canonical(d_text, m_text, s_text):
+    """Собирает каноническую строку ГГММСС вида 55°36'23.589".
+
+    Возвращает строку или None, если минуты/секунды вне диапазона.
+    Секунды не округляются — остаются как введены (запятая → точка).
+    """
+    d = _num(d_text)
+    mi = _num(m_text)
+    s = _num(s_text)
+    if d is None or mi is None or s is None:
+        return None
+    _val, err = _hms_to_dec(d, mi, s)
+    if err is not None:
+        return None
+
+    sign = "-" if str(d_text).strip().startswith("-") else ""
+    deg_abs = abs(d)
+    if float(deg_abs).is_integer():
+        deg_str = str(int(deg_abs))
+    else:
+        deg_str = str(deg_abs).replace(",", ".")
+    if float(mi).is_integer():
+        min_str = f"{int(mi):02d}"
+    else:
+        min_str = str(mi).replace(",", ".")
+    sec_str = str(s_text).strip().replace(",", ".")
+    return f"{sign}{deg_str}°{min_str}'{sec_str}\""
+
+
+def normalize_hms_input(text):
+    """Нормализует ручной ввод ГГММСС к виду 55°36'23.589".
+
+    Принимает:
+        • "55 36 23.589" — через пробел (или табы);
+        • "55°36'23,589\"" — уже с символами.
+    Возвращает нормализованную строку или None, если значение
+    некорректно (тогда ячейку оставляем как есть для исправления).
+    """
+    text = (text or "").strip()
+    if not text:
+        return None
+    m = HMS_RE.match(text)
+    if m:
+        return _hms_canonical(m.group(1), m.group(2), m.group(3))
+    m = HMS_SPACE_RE.match(text)
+    if m:
+        return _hms_canonical(m.group(1), m.group(2), m.group(3))
+    return None
+
+
+def _parse_decimal_or_hms(text):
+    """Единый разбор координаты: число или ГМС (по содержимому ячейки).
+
+    Порядок: сначала пробуем как число (десятичные), затем как ГМС
+    (с символами градусов/минут/секунд или через пробел).
+
+    Возвращает (float, None) или (None, сообщение об ошибке).
+    Настройка отображения координат здесь не участвует — она влияет
+    только на результирующие колонки.
+    """
+    text = (text or "").strip()
+    if not text:
+        return None, tr("KYB", "пустое значение")
+    v = _num(text)
+    if v is not None:
+        return v, None
+    canon = normalize_hms_input(text)
+    if canon is not None:
+        return parse_hms_one(canon)
+    return None, tr("KYB", "не похоже на координату")
+
+
+def _parse_coord_value(text):
+    """Числовое значение координаты из ячейки (десятичное или ГМС).
+
+    Возвращает float или None. Используется для проверки единиц
+    по введённым вручную значениям.
+    """
+    v, _err = _parse_decimal_or_hms(text)
+    return v
+
+
+_ID_HEADER_TOKENS = {"номер", "no", "id", "n", "индекс", "порядок"}
+_X_HEADER_TOKENS = {"x", "lon", "lng", "longitude", "долгота", "восток", "east"}
+_Y_HEADER_TOKENS = {"y", "lat", "latitude", "широта", "север", "north"}
+
+
+def _header_coord_role(name):
+    """Роль колонки по заголовку: 'x', 'y', 'id' или None."""
+    text = str(name).strip().lower().replace("ё", "е")
+    tokens = set(re.findall(r"[a-zа-я0-9]+", text))
+    has_x = bool(tokens & _X_HEADER_TOKENS)
+    has_y = bool(tokens & _Y_HEADER_TOKENS)
+    if has_x and not has_y:
+        return "x"
+    if has_y and not has_x:
+        return "y"
+    if "№" in text or tokens & _ID_HEADER_TOKENS:
+        return "id"
+    return None
+
+
+def _looks_like_counter_col(sample, j):
+    """Похожа ли колонка на счётчик (целые 1, 2, 3, ... подряд)."""
+    nums = []
+    for r in sample[:30]:
+        if j >= len(r):
+            continue
+        v = _num(r[j])
+        if v is None or not float(v).is_integer():
+            return False
+        nums.append(int(v))
+    if len(nums) < 3:
+        return False
+    return all(nums[i + 1] == nums[i] + 1 for i in range(len(nums) - 1))
+
+
+def _first_data_line(text, max_lines=50):
+    """Возвращает первую строку текста, где удалось распознать пару
+    координат (пропуская заголовки и пустые строки).
+
+    Используется в окне выбора файлов из ZIP, чтобы показать пример
+    данных. Возвращает строку как в файле или None.
+    """
+    if not text:
+        return None
+    count = 0
+    for raw_line in text.splitlines():
+        if count >= max_lines:
+            break
+        line = raw_line.strip()
+        if not line:
+            continue
+        count += 1
+        # Разбиваем строку по возможным разделителям.
+        for delim in ("\t", ";", ","):
+            cells = line.split(delim) if delim in line else None
+            if cells is None:
+                continue
+            nums = [c.strip() for c in cells if c.strip()]
+            # Ищем пару подряд идущих числовых/ГМС значений.
+            coord_hits = [c for c in nums if _parse_coord_value(c) is not None]
+            if len(coord_hits) >= 2:
+                return line
+        # Пробельное разделение (ГМС через пробел / несколько колонок).
+        nums = line.split()
+        coord_hits = [c for c in nums if _parse_coord_value(c) is not None]
+        if len(coord_hits) >= 2:
+            return line
+    return None
 
 
 def _delim_display(name):
@@ -905,6 +1087,43 @@ class PrecisionSettingsDialog(QDialog):
 
         root.addWidget(gb_fmt)
 
+        # --- Настройки таблицы предпросмотра ---
+        gb_tbl = QGroupBox(tr(ctx, "Настройки таблицы"))
+        g_tbl = QGridLayout(gb_tbl)
+
+        g_tbl.addWidget(
+            QLabel(tr(ctx, "Максимум строк на объект:")),
+            0,
+            0,
+        )
+        self.preview_max_vertices = QSpinBox()
+        self.preview_max_vertices.setRange(1, 100000)
+        self.preview_max_vertices.setSingleStep(10)
+        g_tbl.addWidget(self.preview_max_vertices, 0, 1)
+
+        g_tbl.addWidget(
+            QLabel(tr(ctx, "Максимум объектов в предпросмотре:")),
+            1,
+            0,
+        )
+        self.preview_max_objects = QSpinBox()
+        self.preview_max_objects.setRange(1, 100000)
+        self.preview_max_objects.setSingleStep(10)
+        g_tbl.addWidget(self.preview_max_objects, 1, 1)
+
+        tbl_hint = QLabel(
+            tr(
+                ctx,
+                "Ограничения действуют только на таблицу предпросмотра. "
+                "Карта и импорт используют все данные.",
+            )
+        )
+        tbl_hint.setObjectName("hint_label")
+        tbl_hint.setWordWrap(True)
+        g_tbl.addWidget(tbl_hint, 2, 0, 1, 2)
+
+        root.addWidget(gb_tbl)
+
         bb = QDialogButtonBox(_QT_BTN_OK | _QT_BTN_CANCEL)
         bb.accepted.connect(self.accept)
         bb.rejected.connect(self.reject)
@@ -939,6 +1158,12 @@ class PrecisionSettingsDialog(QDialog):
             s.value(pre + "dms_seconds_precision", 3, type=int)
         )
         self.meters_precision.setValue(s.value(pre + "meters_precision", 3, type=int))
+        self.preview_max_vertices.setValue(
+            s.value(pre + "preview_max_vertices", MAX_VERTICES_PER_OBJECT, type=int)
+        )
+        self.preview_max_objects.setValue(
+            s.value(pre + "preview_max_objects", MAX_PREVIEW_OBJECTS, type=int)
+        )
         self._update_precision_enabled()
 
     def _reset_defaults(self):
@@ -946,6 +1171,8 @@ class PrecisionSettingsDialog(QDialog):
         self.deg_precision.setValue(8)
         self.dms_seconds_precision.setValue(3)
         self.meters_precision.setValue(3)
+        self.preview_max_vertices.setValue(MAX_VERTICES_PER_OBJECT)
+        self.preview_max_objects.setValue(MAX_PREVIEW_OBJECTS)
         self._update_precision_enabled()
 
     def accept(self):
@@ -960,6 +1187,8 @@ class PrecisionSettingsDialog(QDialog):
                 pre + "dms_seconds_precision", self.dms_seconds_precision.value()
             )
             s.setValue(pre + "meters_precision", self.meters_precision.value())
+            s.setValue(pre + "preview_max_vertices", self.preview_max_vertices.value())
+            s.setValue(pre + "preview_max_objects", self.preview_max_objects.value())
         except Exception as e:  # noqa: BLE001 — слот не должен ронять плагин
             _log_ignored_exception(e, "некритичная ошибка")
         super().accept()
@@ -1226,6 +1455,10 @@ class ImportDialog(QDialog):
         self._source_text = ""
         self._temp_layer = None
         self._saved_vnum_col = ""
+        # Признак ручного ввода данных (строки добавлены через контекстное
+        # меню / Insert). В этом режиме исходные колонки — «№», «Имя вершины»
+        # и координаты — создаются автоматически.
+        self._manual_entry = False
         # Список временных слоёв превью (номера, площади). Живут
         # только пока открыто окно.
         self._preview_layers = []
@@ -1320,7 +1553,36 @@ class ImportDialog(QDialog):
                 pre + "dms_seconds_precision", 3, type=int
             ),
             "meters_precision": s.value(pre + "meters_precision", 3, type=int),
+            # Лимиты таблицы предпросмотра.
+            "max_vertices_per_object": s.value(
+                pre + "preview_max_vertices", MAX_VERTICES_PER_OBJECT, type=int
+            ),
+            "max_objects_preview": s.value(
+                pre + "preview_max_objects", MAX_PREVIEW_OBJECTS, type=int
+            ),
         }
+
+    def _max_vertices_per_object(self):
+        """Максимум строк на один объект в таблице предпросмотра."""
+        try:
+            v = int(
+                self.display_settings.get(
+                    "max_vertices_per_object", MAX_VERTICES_PER_OBJECT
+                )
+            )
+        except (TypeError, ValueError):
+            v = MAX_VERTICES_PER_OBJECT
+        return v if v > 0 else MAX_VERTICES_PER_OBJECT
+
+    def _max_objects_preview(self):
+        """Максимум объектов в таблице предпросмотра."""
+        try:
+            v = int(
+                self.display_settings.get("max_objects_preview", MAX_PREVIEW_OBJECTS)
+            )
+        except (TypeError, ValueError):
+            v = MAX_PREVIEW_OBJECTS
+        return v if v > 0 else MAX_PREVIEW_OBJECTS
 
     def _open_display_dialog(self):
         """Открывает диалог настроек отображения.
@@ -1531,6 +1793,16 @@ class ImportDialog(QDialog):
         main_split.setSizes([560, 720])
 
         root.addWidget(main_split, 1)
+
+        # ---------- Полоса прогресса загрузки ----------
+        self.progress_label = QLabel("")
+        self.progress_label.setVisible(False)
+        self.progress_bar = QProgressBar()
+        self.progress_bar.setVisible(False)
+        self.progress_bar.setTextVisible(False)
+        self.progress_bar.setMaximumHeight(14)
+        root.addWidget(self.progress_label)
+        root.addWidget(self.progress_bar)
 
         # ---------- Нижние кнопки ----------
         row_btn = QHBoxLayout()
@@ -1915,6 +2187,12 @@ class ImportDialog(QDialog):
         «Из колонки» выбран, но колонка не указана или содержит пустые
         значения. В этом случае показывает жёлтую плашку.
         """
+        if self._manual_entry:
+            # В ручном вводе номер вершины берётся из колонки «Имя вершины»,
+            # поэтому режим «Из колонки» неприменим.
+            self.vnum_warning.setVisible(False)
+            return True
+
         if _vnum_mode_key(self.vnum_mode_combo.currentText()) != "Из колонки":
             self.vnum_warning.setVisible(False)
             return True
@@ -1956,6 +2234,11 @@ class ImportDialog(QDialog):
 
     def _get_vertex_number(self, row, local_vnum, global_vnum):
         """Возвращает строковый номер вершины по текущему режиму."""
+        if self._manual_entry:
+            # В режиме ручного ввода подпись вершины — это «Имя вершины»
+            # (вторая исходная колонка). По умолчанию оно равно номеру,
+            # но пользователь может его отредактировать.
+            return self._cell(row, 1).strip()
         key = _vnum_mode_key(self.vnum_mode_combo.currentText())
         if key == "Авто (по объектам)":
             return str(local_vnum)
@@ -1993,6 +2276,10 @@ class ImportDialog(QDialog):
         except Exception as e:  # noqa: BLE001 — слот не должен ронять плагин
             _log_ignored_exception(e, "некритичная ошибка")
         self._update_crs_warning()
+        # В режиме ручного ввода СК задаёт подписи и порядок колонок —
+        # перестраиваем таблицу, чтобы заголовки/значения обновились.
+        if self._manual_entry:
+            self._fill_preview()
         self._update_map_preview()
 
     def _on_layer_name_changed(self):
@@ -2116,7 +2403,14 @@ class ImportDialog(QDialog):
             self.crs_warning.setVisible(False)
             return
 
-        units = self._current_units()
+        if self._manual_entry:
+            # Единицы определяем по введённым значениям, а не по выбранной СК.
+            units = self._detect_units_manual()
+            if units is None:
+                self.crs_warning.setVisible(False)
+                return
+        else:
+            units = self._current_units()
         mismatch = False
         if (
             units == "degrees"
@@ -2776,13 +3070,29 @@ class ImportDialog(QDialog):
         if self._preview_layers:
             self.map_canvas.setLayers(list(self._preview_layers))
 
-        if rect is not None and not rect.isEmpty():
-            if rect.width() == 0 and rect.height() == 0:
-                rect.grow(1.0)
-            rect.scale(1.15)
-            self.map_canvas.setExtent(rect)
-
+        self._apply_map_extent(rect)
         self.map_canvas.refresh()
+
+    def _apply_map_extent(self, rect):
+        """Центрирует карту по охвату геометрии.
+
+        У одной точки (или совпадающих/лежащих на одной прямой) охват
+        имеет нулевую ширину или высоту — QgsRectangle.isEmpty() тогда
+        True. В этом случае немного расширяем охват, чтобы карта
+        отцентрировалась и точка была видна.
+        """
+        if rect is None:
+            return
+        if rect.isEmpty():
+            # Нулевой размер хотя бы по одной оси — добавляем отступ,
+            # зависящий от единиц (градусы/метры).
+            units = self._current_units()
+            pad = 0.01 if units == "degrees" else 1.0
+            rect = QgsRectangle(rect)
+            rect.grow(pad)
+        rect = QgsRectangle(rect)
+        rect.scale(1.15)
+        self.map_canvas.setExtent(rect)
 
     def _update_spatial_map_preview(self):
         """Рисует объекты из пространственного файла.
@@ -2898,12 +3208,7 @@ class ImportDialog(QDialog):
             )
             self.total_area_label.setVisible(True)
 
-        if rect is not None and not rect.isEmpty():
-            if rect.width() == 0 and rect.height() == 0:
-                rect.grow(1.0)
-            rect.scale(1.15)
-            self.map_canvas.setExtent(rect)
-
+        self._apply_map_extent(rect)
         self.map_canvas.refresh()
 
     def _iter_vertices(self, geom):
@@ -3114,6 +3419,581 @@ class ImportDialog(QDialog):
     # --------------------------------------------------------
     # Загрузка данных
     # --------------------------------------------------------
+    def _blocks_has_headers(self, blocks):
+        """Есть ли заголовок в первой строке переданных блоков."""
+        if not blocks or not blocks[0]:
+            return False
+        first = blocks[0][0]
+        data_all = list(blocks[0][1:])
+        for b in blocks[1:]:
+            data_all.extend(b)
+        if not data_all:
+            return False
+        data_rows = data_all[:6]
+
+        def count_num(r):
+            return sum(1 for c in r if _is_num_or_hms(str(c)))
+
+        def count_nonempty(r):
+            return sum(1 for c in r if str(c).strip())
+
+        if count_nonempty(first) == 0:
+            return False
+        data_num_counts = [count_num(r) for r in data_rows if count_nonempty(r) > 0]
+        if not data_num_counts:
+            return False
+        avg_data = sum(data_num_counts) / len(data_num_counts)
+        return count_num(first) < avg_data
+
+    def _parse_text_any(self, text):
+        """Разбирает текст, подбирая подходящий разделитель."""
+        key = _delim_key(self.delim.currentText())
+        if key == "авто":
+            d = self._detect_delimiter(text)
+        else:
+            d = DELIMS.get(key) or "\t"
+        blocks = self._parse_text(text, d)
+        if blocks:
+            ok, _, _, _ = self._looks_like_coords(blocks)
+            if ok:
+                return blocks
+        for k in DELIMS:
+            if k == key:
+                continue
+            dd = self._detect_delimiter(text) if k == "авто" else DELIMS.get(k)
+            if not dd:
+                continue
+            b = self._parse_text(text, dd)
+            if b:
+                ok, _, _, _ = self._looks_like_coords(b)
+                if ok:
+                    return b
+        return blocks
+
+    def _detect_coord_columns(self, headers, has_headers, sample, ncols, has_deg):
+        """Определяет колонки координат в одном файле.
+
+        Возвращает (format, [индексы колонок]). Приоритет — заголовки
+        X/Y (Новый X, Долгота, North...); колонки-счётчики (1, 2, 3...)
+        и колонки-идентификаторы (Номер, №, id) координатами не считаются.
+        """
+        if has_deg:
+            cols = []
+            for j in range(ncols):
+                ok = tot = 0
+                for r in sample:
+                    if j < len(r):
+                        tot += 1
+                        v, _e = parse_hms_one(r[j])
+                        if v is not None:
+                            ok += 1
+                if tot and ok / tot >= 0.7:
+                    cols.append(j)
+            return FMT_HMS_ONE, cols[:2]
+
+        num_cols = []
+        for j in range(ncols):
+            ok = tot = 0
+            for r in sample:
+                if j < len(r):
+                    tot += 1
+                    if _num(r[j]) is not None:
+                        ok += 1
+            if tot and ok / tot >= 0.7:
+                num_cols.append(j)
+
+        coord = list(num_cols)
+        roles = {}
+        if has_headers:
+            for j in range(ncols):
+                roles[j] = _header_coord_role(headers[j] if j < len(headers) else "")
+            coord = [j for j in coord if roles.get(j) != "id"]
+        coord = [j for j in coord if not _looks_like_counter_col(sample, j)]
+
+        if has_headers:
+            xh = [j for j in coord if roles.get(j) == "x"]
+            yh = [j for j in coord if roles.get(j) == "y"]
+            if xh and yh and xh[0] != yh[0]:
+                return FMT_DECIMAL, [xh[0], yh[0]]
+
+        if len(coord) >= 6 and sample:
+            vals = [_num(self._cell(sample[0], c)) for c in coord[:6]]
+            if all(v is not None for v in vals):
+                _, m1, s1, _, m2, s2 = vals
+                if 0 <= m1 < 60 and 0 <= s1 < 60 and 0 <= m2 < 60 and 0 <= s2 < 60:
+                    return FMT_HMS_THREE, coord[:6]
+
+        if len(coord) >= 2:
+            return FMT_DECIMAL, coord[:2]
+        return FMT_DECIMAL, []
+
+    def _classify_coord_kind(self, fmt, coord_cols, sample):
+        """Тип координат по значениям: 'degrees', 'meters' или 'unknown'."""
+        if fmt in (FMT_HMS_ONE, FMT_HMS_THREE):
+            return "degrees"
+        max_abs = 0.0
+        found = False
+        for r in sample:
+            for c in (coord_cols[0], coord_cols[1]):
+                v = _parse_coord_value(self._cell(r, c))
+                if v is None:
+                    continue
+                found = True
+                if abs(v) > max_abs:
+                    max_abs = abs(v)
+        if not found:
+            return "unknown"
+        if max_abs <= 180:
+            return "degrees"
+        if max_abs >= 1000:
+            return "meters"
+        return "unknown"
+
+    def _normalize_file_table(self, blocks):
+        """Разбирает структуру одного файла для объединения.
+
+        Значения строк не преобразуются — сохраняются как в файле.
+        Возвращает dict (headers, blocks, format, coord_cols, kind,
+        has_headers, structure) или None.
+        """
+        if not blocks:
+            return None
+        has_headers = self._blocks_has_headers(blocks)
+        if has_headers:
+            headers = [str(c) for c in blocks[0][0]]
+            data_blocks = []
+            for bi, b in enumerate(blocks):
+                rows = list(b[1:]) if bi == 0 else list(b)
+                if rows:
+                    data_blocks.append(rows)
+        else:
+            ncols = max(len(r) for b in blocks for r in b)
+            headers = [f"col{i + 1}" for i in range(ncols)]
+            data_blocks = [list(b) for b in blocks]
+        if not data_blocks:
+            return None
+
+        all_rows = [r for b in data_blocks for r in b]
+        ncols = max(len(r) for r in all_rows)
+        sample = all_rows[: min(20, len(all_rows))]
+
+        has_deg = any("°" in str(c) for r in all_rows[:10] for c in r)
+        fmt, coord_cols = self._detect_coord_columns(
+            headers, has_headers, sample, ncols, has_deg
+        )
+        if len(coord_cols) < 2:
+            return None
+
+        kind = self._classify_coord_kind(fmt, coord_cols, sample)
+        return {
+            "headers": headers,
+            "blocks": data_blocks,
+            "format": fmt,
+            "coord_cols": tuple(coord_cols),
+            "kind": kind,
+            "has_headers": has_headers,
+            "structure": {
+                "format": fmt,
+                "kind": kind,
+                "ncols": ncols,
+                "coord_cols": tuple(coord_cols),
+                "has_headers": has_headers,
+                "headers": (
+                    tuple(h.strip().lower() for h in headers) if has_headers else None
+                ),
+            },
+        }
+
+    def _multi_structure_problem(self, normalized):
+        """Сравнивает структуру нескольких файлов.
+
+        Возвращает None, если структура одинакова, иначе ключ причины:
+        'format', 'units', 'columns', 'coord_pos', 'headers'.
+        """
+        if len(normalized) < 2:
+            return None
+        base = normalized[0][1]["structure"]
+        for _label, n in normalized[1:]:
+            sig = n["structure"]
+            if sig["format"] != base["format"]:
+                return "format"
+            if sig["kind"] != base["kind"]:
+                return "units"
+            if sig["ncols"] != base["ncols"]:
+                return "columns"
+            if sig["coord_cols"] != base["coord_cols"]:
+                return "coord_pos"
+            if sig["has_headers"] != base["has_headers"] or (
+                sig["headers"] != base["headers"]
+            ):
+                return "headers"
+        return None
+
+    def _structure_warning_text(self, normalized, problem):
+        """Возвращает (заголовок, текст) предупреждения о разной структуре."""
+        ctx = "ImportDialog"
+        reasons = {
+            "format": tr(ctx, "разный формат записи координат"),
+            "units": tr(ctx, "разный тип координат (градусы / прямоугольные)"),
+            "columns": tr(ctx, "разное число колонок"),
+            "coord_pos": tr(ctx, "разное расположение колонок координат"),
+            "headers": tr(ctx, "разные заголовки"),
+        }
+        kind_names = {
+            "degrees": tr(ctx, "градусы"),
+            "meters": tr(ctx, "метры"),
+            "unknown": tr(ctx, "не определено"),
+        }
+        details = []
+        for label, n in normalized:
+            sig = n["structure"]
+            line = tr(
+                ctx,
+                "• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}",
+            ).format(
+                file=os.path.basename(label),
+                cols=sig["ncols"],
+                coords=", ".join(str(c + 1) for c in sig["coord_cols"]),
+                kind=kind_names.get(sig["kind"], sig["kind"]),
+            )
+            details.append(line)
+        msg = tr(
+            ctx,
+            "Невозможно загрузить файлы вместе: у них разная структура "
+            "таблицы ({reason}).\n\n"
+            "{details}\n\n"
+            "Выберите файлы с одинаковой структурой или загрузите их "
+            "по отдельности.",
+        ).format(
+            reason=reasons.get(problem, tr(ctx, "структура не совпадает")),
+            details="\n".join(details),
+        )
+        return tr(ctx, "Разная структура файлов"), msg
+
+    def _validate_multi_sources(self, sources):
+        """Разбирает структуру файлов и проверяет совместимость.
+
+        Возвращает (normalized, problem): problem — None или ключ причины.
+        """
+        normalized = []
+        for label, blocks in sources:
+            try:
+                n = self._normalize_file_table(blocks)
+            except Exception as e:  # noqa: BLE001
+                _log_ignored_exception(e, f"ошибка разбора {label}")
+                n = None
+            if n:
+                normalized.append((label, n))
+        if not normalized:
+            return [], None
+        problem = self._multi_structure_problem(normalized)
+        return normalized, problem
+
+    def _apply_coord_combos(self, fmt, coord_cols):
+        """Привязывает колонки координат к выпадашкам по формату."""
+        if fmt == FMT_HMS_THREE:
+            combos = [self.c1d, self.c1m, self.c1s, self.c2d, self.c2m, self.c2s]
+            pairs = [(combos[k], coord_cols[k]) for k in range(min(6, len(coord_cols)))]
+        elif fmt == FMT_HMS_ONE:
+            pairs = [(self.c1_combo, coord_cols[0]), (self.c2_combo, coord_cols[1])]
+        else:
+            pairs = [(self.x_combo, coord_cols[0]), (self.y_combo, coord_cols[1])]
+        for combo, col in pairs:
+            combo.blockSignals(True)
+            combo.setCurrentIndex(col + 1)
+            combo.blockSignals(False)
+
+    def _load_multi_sources(self, sources):
+        """Объединяет несколько файлов в одну таблицу.
+
+        Структуры файлов должны совпадать. Исходные колонки сохраняются
+        в порядке и виде, как в файлах; границы файлов сохраняются.
+        """
+        ctx = "ImportDialog"
+        normalized, problem = self._validate_multi_sources(sources)
+        if not normalized:
+            _msg_warning(
+                self,
+                tr(ctx, "Нет данных"),
+                tr(ctx, "Не удалось разобрать координаты в выбранных файлах."),
+            )
+            return
+        if problem is not None:
+            title, msg = self._structure_warning_text(normalized, problem)
+            _msg_warning(self, title, msg)
+            return
+
+        self._reset_before_load()
+
+        first = normalized[0][1]
+        headers = list(first["headers"])
+        fmt = first["format"]
+        coord_cols = list(first["coord_cols"])
+
+        data_blocks = []
+        for _label, n in normalized:
+            for b in n["blocks"]:
+                if b:
+                    data_blocks.append([list(r) for r in b])
+
+        self._source_text = ""
+        self._manual_entry = False
+        self.blocks = []
+        self.headers = headers
+        self.data_blocks = data_blocks
+        self.rows = [r for b in data_blocks for r in b]
+        self.detected_format = fmt
+
+        self._fill_column_combos()
+        self._apply_coord_combos(fmt, coord_cols)
+
+        labels = _fmt_labels()
+        units = self._current_units()
+        units_text = tr("KYB", "градусы" if units == "degrees" else "метры")
+        self.format_label.setText(
+            tr(ctx, "Формат: {fmt} ({units})").format(fmt=labels[fmt], units=units_text)
+        )
+        self.headers_label.setText(
+            tr(ctx, "Заголовки: есть")
+            if first["has_headers"]
+            else tr(ctx, "Заголовки: нет")
+        )
+
+        idx = {FMT_DECIMAL: 0, FMT_HMS_ONE: 1, FMT_HMS_THREE: 2}[fmt]
+        self.coord_stack.setCurrentIndex(idx)
+        self._update_axis_visibility()
+        self._update_axis_labels()
+        self._update_crs_warning()
+        self._fill_preview()
+        self._update_map_preview()
+
+    def _zip_members(self, zf):
+        """Список поддерживаемых файлов внутри ZIP (без системных)."""
+        members = []
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            name = info.filename
+            if name.startswith("__MACOSX/") or name.startswith(".git/"):
+                continue
+            if name.startswith(".DS_Store"):
+                continue
+            if os.path.splitext(name)[1].lower() in SUPPORTED_FILE_EXT:
+                members.append(name)
+        members.sort()
+        return members
+
+    def _collect_entries(self, paths):
+        """Список (отображаемое имя, ключ) для обычных файлов и файлов архивов.
+
+        Ключ: ("local", path) или ("zipmember", zip_path, member).
+        Отображаемое имя для файла архива — путь архива + путь внутри.
+        """
+        entries = []
+        for path in paths:
+            ext = os.path.splitext(path)[1].lower()
+            if ext == ".zip":
+                try:
+                    with zipfile.ZipFile(path, "r") as zf:
+                        members = self._zip_members(zf)
+                except (zipfile.BadZipFile, OSError, RuntimeError):
+                    continue
+                for m in members:
+                    entries.append((os.path.join(path, m), ("zipmember", path, m)))
+            else:
+                entries.append((path, ("local", path)))
+        return entries
+
+    def _entry_sample(self, key):
+        """Первая строка данных для ключа (обычный файл или файл архива)."""
+        kind = key[0]
+        if kind == "local":
+            return self._local_file_sample(key[1])
+        if kind == "zipmember":
+            zpath, member = key[1], key[2]
+            ext = os.path.splitext(member)[1].lower()
+            try:
+                with zipfile.ZipFile(zpath, "r") as zf:
+                    return self._zip_file_sample(zf, member, ext)
+            except Exception:  # noqa: BLE001 — образец не критичен
+                return ""
+        return ""
+
+    def _delete_temp(self, tmp_path):
+        """Удаляет временный файл (ошибку игнорируем)."""
+        try:
+            os.unlink(tmp_path)
+        except OSError:
+            pass
+
+    def _collect_sources_by_keys(self, keys):
+        """Читает отмеченные ключи в источники (текст/Excel) и spatial.
+
+        Ключи: ("local", path) или ("zipmember", zip_path, member).
+        Возвращает (sources, spatial): sources — [(имя, blocks)],
+        spatial — список ключей пространственных файлов.
+        """
+        ctx = "ImportDialog"
+        sources = []
+        spatial = []
+        total = len(keys)
+        try:
+            for idx, key in enumerate(keys, 1):
+                name = (
+                    os.path.basename(key[1])
+                    if key[0] == "local"
+                    else os.path.basename(key[2])
+                )
+                self._progress_show(
+                    tr(ctx, "Файл {idx} из {total}: {file}").format(
+                        idx=idx, total=total, file=name
+                    ),
+                    value=idx - 1,
+                    maximum=total,
+                )
+                ext = os.path.splitext(name)[1].lower()
+                if key[0] == "local":
+                    path = key[1]
+                    if ext in (".xls", ".xlsx", ".ods"):
+                        blocks = self._read_excel_via_ogr(path)
+                        if blocks:
+                            sources.append((name, blocks))
+                    elif ext in (".csv", ".txt", ".tab"):
+                        text = None
+                        try:
+                            with open(path, encoding=self._py_encoding()) as f:
+                                text = f.read()
+                        except (OSError, UnicodeDecodeError, LookupError):
+                            try:
+                                with open(path, "rb") as f:
+                                    raw = f.read()
+                                text = raw.decode("cp1251", errors="replace")
+                            except OSError:
+                                continue
+                        blocks = self._parse_text_any(text) if text else None
+                        if blocks:
+                            sources.append((name, blocks))
+                    elif ext in (".shp", ".geojson", ".json", ".kml", ".gpkg"):
+                        spatial.append(key)
+                    continue
+
+                zpath, member = key[1], key[2]
+                try:
+                    with zipfile.ZipFile(zpath, "r") as zf:
+                        with zf.open(member) as f:
+                            raw = f.read()
+                except Exception as e:  # noqa: BLE001
+                    _log_ignored_exception(e, f"не удалось прочитать {member}")
+                    continue
+                if ext in (".csv", ".txt", ".tab"):
+                    try:
+                        text = raw.decode(self._py_encoding())
+                    except (UnicodeDecodeError, LookupError):
+                        try:
+                            text = raw.decode("cp1251")
+                        except Exception:
+                            text = raw.decode("utf-8", errors="replace")
+                    blocks = self._parse_text_any(text)
+                    if blocks:
+                        sources.append((name, blocks))
+                elif ext in (".xls", ".xlsx", ".ods"):
+                    import tempfile
+
+                    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+                        tmp.write(raw)
+                        tmp_path = tmp.name
+                    try:
+                        blocks = self._read_excel_via_ogr(tmp_path)
+                    finally:
+                        self._delete_temp(tmp_path)
+                    if blocks:
+                        sources.append((name, blocks))
+                elif ext in (".shp", ".geojson", ".json", ".kml", ".gpkg"):
+                    spatial.append(key)
+        finally:
+            self._progress_hide()
+        return sources, spatial
+
+    def _load_spatial_key(self, key):
+        """Загружает пространственный файл (обычный или из архива)."""
+        if key[0] == "local":
+            self._load_file(key[1])
+            return
+        zpath, member = key[1], key[2]
+        ext = os.path.splitext(member)[1].lower()
+        import tempfile
+
+        try:
+            with zipfile.ZipFile(zpath, "r") as zf:
+                with zf.open(member) as f:
+                    raw = f.read()
+        except Exception as e:  # noqa: BLE001
+            _log_ignored_exception(e, f"не удалось прочитать {member}")
+            return
+        with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+            tmp.write(raw)
+            tmp_path = tmp.name
+        try:
+            self._reset_before_load()
+            self._load_spatial_file(tmp_path)
+        finally:
+            self._delete_temp(tmp_path)
+
+    def _load_entries_unified(self, keys, prepared=None):
+        """Загружает отмеченные файлы (обычные и из архивов) в одну таблицу."""
+        ctx = "ImportDialog"
+        names = [
+            os.path.basename(k[1]) if k[0] == "local" else os.path.basename(k[2])
+            for k in keys
+        ]
+        if names:
+            self.file_edit.setText("; ".join(names))
+        if prepared is not None:
+            sources, spatial = prepared
+        else:
+            sources, spatial = self._collect_sources_by_keys(keys)
+        if sources:
+            self._progress_show(tr(ctx, "Подготовка предпросмотра…"))
+            try:
+                self._load_multi_sources(sources)
+            finally:
+                self._progress_hide()
+        elif spatial:
+            self._load_spatial_key(spatial[0])
+
+    def _run_entries_dialog_and_load(self, entries, title, info_text=None):
+        """Диалог выбора файлов → проверка структуры → загрузка выбранного."""
+        ctx = "ImportDialog"
+        cache = {}
+
+        def validate(selected):
+            sources, spatial = self._collect_sources_by_keys(selected)
+            if not sources:
+                cache["prepared"] = (sources, spatial)
+                return None
+            normalized, problem = self._validate_multi_sources(sources)
+            if not normalized:
+                return (
+                    tr(ctx, "Нет данных"),
+                    tr(ctx, "Не удалось разобрать координаты в выбранных файлах."),
+                )
+            if problem is not None:
+                return self._structure_warning_text(normalized, problem)
+            cache["prepared"] = (sources, spatial)
+            return None
+
+        selected = self._show_file_list_dialog(
+            entries,
+            title,
+            tr(ctx, "Файл"),
+            self._entry_sample,
+            info_text=info_text,
+            validate=validate,
+        )
+        if not selected:
+            return
+        self._load_entries_unified(selected, prepared=cache.get("prepared"))
+
     def on_browse(self):
         """Открывает диалог выбора файла(ов) и грузит выбранный(ые).
 
@@ -3125,7 +4005,8 @@ class ImportDialog(QDialog):
 
         Множественный выбор: пользователь может выделить несколько файлов
         (Ctrl/Shift/Click). Если выбран один файл — грузится как обычно.
-        Если несколько — каждый грузится по очереди.
+        Если несколько (включая архивы) — открывается единый диалог выбора
+        с деревом «файл/архив → файлы» и первой строкой данных.
         """
         ctx = "ImportDialog"
         paths, _ = QFileDialog.getOpenFileNames(
@@ -3145,11 +4026,28 @@ class ImportDialog(QDialog):
         )
         if not paths:
             return
-        # Загружаем каждый файл по очереди
-        for path in paths:
-            self._load_file(path)
-            if not self.data_blocks:
-                break
+        if len(paths) == 1:
+            self._load_file(paths[0])
+            return
+
+        # Несколько файлов/архивов — единый диалог выбора (дерево
+        # «файл/архив → файлы») с первой строкой данных и проверкой
+        # структуры, затем объединение.
+        entries = self._collect_entries(paths)
+        if not entries:
+            _msg_warning(
+                self,
+                tr(ctx, "Пусто"),
+                tr(ctx, "Нет данных"),
+            )
+            return
+        self._run_entries_dialog_and_load(
+            entries,
+            tr(ctx, "Выбор файлов"),
+            info_text=tr(
+                ctx, "Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:"
+            ).format(count=len(entries)),
+        )
 
     def on_browse_save(self):
         """Открывает диалог сохранения .gpkg и проставляет путь."""
@@ -3167,6 +4065,27 @@ class ImportDialog(QDialog):
         self.save_path_edit.setText(path)
         self.cb_save_file.setChecked(True)
 
+    def _progress_show(self, text="", value=None, maximum=None):
+        """Показывает полосу прогресса внизу окна.
+
+        value/maximum = None → бегущий индикатор (неизвестный объём).
+        Иначе — заполненная полоса value из maximum.
+        """
+        self.progress_label.setText(text)
+        self.progress_label.setVisible(bool(text))
+        if value is None or maximum is None:
+            self.progress_bar.setRange(0, 0)  # бегущий индикатор
+        else:
+            self.progress_bar.setRange(0, max(1, maximum))
+            self.progress_bar.setValue(value)
+        self.progress_bar.setVisible(True)
+        QApplication.processEvents()
+
+    def _progress_hide(self):
+        """Скрывает полосу прогресса."""
+        self.progress_bar.setVisible(False)
+        self.progress_label.setVisible(False)
+
     def _load_file(self, path):
         """Читает файл и запускает разбор.
 
@@ -3178,40 +4097,48 @@ class ImportDialog(QDialog):
             • всё остальное — как текстовый файл в выбранной кодировке.
         """
         ctx = "ImportDialog"
+
+        ext = os.path.splitext(path)[1].lower()
+
+        if ext == ".zip":
+            # Сброс выполняется внутри _load_zip_file после проверки выбора.
+            self.file_edit.setText(path)
+            self._load_zip_file(path)
+            return
+
         # Сбрасываем всё, что осталось от предыдущей загрузки.
         self._reset_before_load()
 
         self.file_edit.setText(path)
 
-        ext = os.path.splitext(path)[1].lower()
-
-        if ext == ".zip":
-            self._load_zip_file(path)
-            return
-
-        if ext in (".xls", ".xlsx", ".ods"):
-            self._load_excel_file(path)
-            return
-
-        if ext in (".shp", ".geojson", ".json", ".kml", ".gpkg"):
-            self._load_spatial_file(path)
-            return
-
-        # Текстовый формат.
+        self._progress_show(tr(ctx, "Чтение файла…"))
         try:
-            with open(path, encoding=self._py_encoding()) as f:
-                text = f.read()
-        except (OSError, UnicodeDecodeError, LookupError) as e:
-            _msg_warning(
-                self,
-                tr(ctx, "Ошибка"),
-                tr(ctx, "Не удалось прочитать файл:\n{e}").format(e=e),
+            if ext in (".xls", ".xlsx", ".ods"):
+                self._load_excel_file(path)
+                return
+
+            if ext in (".shp", ".geojson", ".json", ".kml", ".gpkg"):
+                self._load_spatial_file(path)
+                return
+
+            # Текстовый формат.
+            try:
+                with open(path, encoding=self._py_encoding()) as f:
+                    text = f.read()
+            except (OSError, UnicodeDecodeError, LookupError) as e:
+                _msg_warning(
+                    self,
+                    tr(ctx, "Ошибка"),
+                    tr(ctx, "Не удалось прочитать файл:\n{e}").format(e=e),
+                )
+                return
+            self._progress_show(tr(ctx, "Подготовка предпросмотра…"))
+            self._load_text(
+                text,
+                source=tr(ctx, "файл «{path}»").format(path=path),
             )
-            return
-        self._load_text(
-            text,
-            source=tr(ctx, "файл «{path}»").format(path=path),
-        )
+        finally:
+            self._progress_hide()
 
     def on_clipboard(self):
         """Загружает текст из буфера обмена."""
@@ -3255,6 +4182,7 @@ class ImportDialog(QDialog):
         self.rows = []
         self.headers = []
         self._source_text = ""
+        self._manual_entry = False
 
         self.spatial_data = []
         self._is_spatial_input = False
@@ -3311,6 +4239,7 @@ class ImportDialog(QDialog):
         self.data_blocks = []
         self.rows = []
         self.headers = []
+        self._manual_entry = False
         self._clear_layer_name_error()
         self._clear_crs_error()
         self.name_warning.setVisible(False)
@@ -3652,125 +4581,16 @@ class ImportDialog(QDialog):
         )
 
     def _load_zip_file(self, path):
-        """Загружает файлы из ZIP-архива.
+        """Загружает файлы из ZIP-архива (диалог выбора файлов).
 
         Поддерживаются все форматы: .csv, .txt, .xls, .xlsx, .ods,
         .shp, .geojson, .json, .kml, .gpkg.
-
-        Игнорирует системные файлы: .DS_Store, __MACOSX, .git.
+        Системные файлы (.DS_Store, __MACOSX, .git) игнорируются.
         """
         ctx = "ImportDialog"
         try:
             with zipfile.ZipFile(path, "r") as zf:
-                # Собираем список поддерживаемых файлов
-                supported_ext = {
-                    ".csv",
-                    ".txt",
-                    ".tab",
-                    ".xls",
-                    ".xlsx",
-                    ".ods",
-                    ".shp",
-                    ".geojson",
-                    ".json",
-                    ".kml",
-                    ".gpkg",
-                }
-                file_list = []
-                for info in zf.infolist():
-                    # Пропускаем директории и системные файлы
-                    if info.is_dir():
-                        continue
-                    if info.filename.startswith("__MACOSX/"):
-                        continue
-                    if info.filename.startswith(".git/"):
-                        continue
-                    if info.filename.startswith(".DS_Store"):
-                        continue
-                    ext = os.path.splitext(info.filename)[1].lower()
-                    if ext in supported_ext:
-                        file_list.append(info.filename)
-
-                if not file_list:
-                    _msg_warning(
-                        self,
-                        tr(ctx, "Пустой архив"),
-                        tr(
-                            ctx,
-                            "В архиве «{name}» нет поддерживаемых файлов.\n\n"
-                            "Поддерживаемые форматы:\n"
-                            "  • Текстовые: .csv, .txt, .tab\n"
-                            "  • Excel: .xls, .xlsx, .ods\n"
-                            "  • Пространственные: .shp, .geojson, .json, .kml, .gpkg",
-                        ).format(name=os.path.basename(path)),
-                    )
-                    return
-
-                # Сортируем по имени пути
-                file_list.sort()
-
-                # Показываем диалог выбора файлов
-                selected = self._show_zip_file_selector(file_list)
-                if not selected:
-                    return
-
-                # Загружаем выбранные файлы
-                for filename in selected:
-                    try:
-                        with zf.open(filename) as f:
-                            raw = f.read()
-                    except Exception as e:
-                        _log_ignored_exception(e, f"не удалось прочитать {filename}")
-                        continue
-
-                    ext = os.path.splitext(filename)[1].lower()
-                    if ext in (".csv", ".txt", ".tab"):
-                        try:
-                            text = raw.decode(self._py_encoding())
-                        except (UnicodeDecodeError, LookupError):
-                            try:
-                                text = raw.decode("cp1251")
-                            except Exception:
-                                text = raw.decode("utf-8", errors="replace")
-                        self._load_text(
-                            text,
-                            source=tr(ctx, "архив «{zip}» / {file}").format(
-                                zip=os.path.basename(path), file=filename
-                            ),
-                        )
-                    elif ext in (".xls", ".xlsx", ".ods"):
-                        # Для Excel сохраняем во временный файл
-                        import tempfile
-
-                        with tempfile.NamedTemporaryFile(
-                            suffix=ext, delete=False
-                        ) as tmp:
-                            tmp.write(raw)
-                            tmp_path = tmp.name
-                        try:
-                            self._load_excel_file(tmp_path)
-                        finally:
-                            os.unlink(tmp_path)
-                    elif ext in (
-                        ".shp",
-                        ".geojson",
-                        ".json",
-                        ".kml",
-                        ".gpkg",
-                    ):
-                        # Для пространственных сохраняем во временный файл
-                        import tempfile
-
-                        with tempfile.NamedTemporaryFile(
-                            suffix=ext, delete=False
-                        ) as tmp:
-                            tmp.write(raw)
-                            tmp_path = tmp.name
-                        try:
-                            self._load_spatial_file(tmp_path)
-                        finally:
-                            os.unlink(tmp_path)
-
+                members = self._zip_members(zf)
         except zipfile.BadZipFile:
             _msg_warning(
                 self,
@@ -3779,17 +4599,160 @@ class ImportDialog(QDialog):
                     name=os.path.basename(path)
                 ),
             )
-        except Exception as e:
+            return
+        except Exception as e:  # noqa: BLE001
             _msg_warning(
                 self,
                 tr(ctx, "Ошибка"),
                 tr(ctx, "Не удалось прочитать архив:\n{e}").format(e=e),
             )
+            return
 
-    def _show_zip_file_selector(self, file_list):
-        """Показывает диалог выбора файлов из ZIP-архива.
+        if not members:
+            _msg_warning(
+                self,
+                tr(ctx, "Пустой архив"),
+                tr(
+                    ctx,
+                    "В архиве «{name}» нет поддерживаемых файлов.\n\n"
+                    "Поддерживаемые форматы:\n"
+                    "  • Текстовые: .csv, .txt, .tab\n"
+                    "  • Excel: .xls, .xlsx, .ods\n"
+                    "  • Пространственные: .shp, .geojson, .json, .kml, .gpkg",
+                ).format(name=os.path.basename(path)),
+            )
+            return
 
-        Возвращает список выбранных имён файлов или None при отмене.
+        entries = [(os.path.join(path, m), ("zipmember", path, m)) for m in members]
+        self._run_entries_dialog_and_load(
+            entries,
+            tr(ctx, "Выбор файлов из архива"),
+            info_text=tr(
+                ctx, "В архиве {count} файлов. Выберите те, которые нужно загрузить:"
+            ).format(count=len(members)),
+        )
+
+    def _read_excel_sample(self, path):
+        """Первая строка данных из Excel-файла (через OGR, первые записи)."""
+        try:
+            from osgeo import ogr
+        except ImportError:
+            return ""
+        try:
+            ds = ogr.Open(path)
+        except (RuntimeError, OSError):
+            return ""
+        if ds is None:
+            return ""
+        lines = []
+        try:
+            layer = None
+            for i in range(ds.GetLayerCount()):
+                lay = ds.GetLayer(i)
+                if lay is not None and lay.GetFeatureCount() > 0:
+                    layer = lay
+                    break
+            if layer is None:
+                return ""
+            defn = layer.GetLayerDefn()
+            n = defn.GetFieldCount()
+            layer.ResetReading()
+            for _ in range(30):
+                feat = layer.GetNextFeature()
+                if feat is None:
+                    break
+                row = []
+                for j in range(n):
+                    v = feat.GetField(j)
+                    row.append("" if v is None else str(v))
+                lines.append(";".join(row))
+        finally:
+            ds = None
+        return _first_data_line("\n".join(lines)) or ""
+
+    def _local_file_sample(self, path, ext=None):
+        """Первая строка данных из локального файла (текст или Excel)."""
+        if ext is None:
+            ext = os.path.splitext(path)[1].lower()
+        if ext in (".xls", ".xlsx", ".ods"):
+            try:
+                return self._read_excel_sample(path)
+            except Exception as e:  # noqa: BLE001 — образец не критичен
+                _log_ignored_exception(e, f"не удалось прочитать образец {path}")
+                return ""
+        if ext not in (".csv", ".txt", ".tab"):
+            return ""
+        try:
+            with open(path, "rb") as f:
+                chunk = f.read(8192)
+            text = None
+            for enc in (self._py_encoding(), "utf-8", "cp1251"):
+                try:
+                    text = chunk.decode(enc)
+                    break
+                except (UnicodeDecodeError, LookupError):
+                    continue
+            if text is None:
+                text = chunk.decode("utf-8", errors="replace")
+            return _first_data_line(text) or ""
+        except Exception as e:  # noqa: BLE001 — образец не критичен
+            _log_ignored_exception(e, f"не удалось прочитать образец {path}")
+            return ""
+
+    def _zip_file_sample(self, zf, filename, ext):
+        """Возвращает строку-образец данных из файла в архиве."""
+        if ext in (".csv", ".txt", ".tab"):
+            try:
+                with zf.open(filename) as f:
+                    chunk = f.read(8192)
+                text = None
+                for enc in (self._py_encoding(), "utf-8", "cp1251"):
+                    try:
+                        text = chunk.decode(enc)
+                        break
+                    except (UnicodeDecodeError, LookupError):
+                        continue
+                if text is None:
+                    text = chunk.decode("utf-8", errors="replace")
+                return _first_data_line(text) or ""
+            except Exception as e:  # noqa: BLE001 — образец не критичен
+                _log_ignored_exception(e, f"не удалось прочитать образец {filename}")
+                return ""
+        if ext in (".xls", ".xlsx", ".ods"):
+            import tempfile
+
+            tmp_path = None
+            try:
+                with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as tmp:
+                    tmp.write(zf.read(filename))
+                    tmp_path = tmp.name
+                return self._read_excel_sample(tmp_path)
+            except Exception as e:  # noqa: BLE001 — образец не критичен
+                _log_ignored_exception(e, f"не удалось прочитать образец {filename}")
+                return ""
+            finally:
+                if tmp_path:
+                    try:
+                        os.unlink(tmp_path)
+                    except OSError:
+                        pass
+        return ""
+
+    def _show_file_list_dialog(
+        self,
+        entries,
+        title,
+        col0_label,
+        sample_getter,
+        info_text=None,
+        validate=None,
+    ):
+        """Универсальный диалог выбора файлов со строкой-образцом данных.
+
+        entries — список кортежей (отображаемое_имя, ключ).
+        validate(selected_keys) -> None или (заголовок, сообщение).
+        Если проверка вернула предупреждение, оно показывается, а затем
+        диалог открывается снова с теми же отметками файлов.
         """
         ctx = "ImportDialog"
         from qgis.PyQt.QtWidgets import (
@@ -3798,105 +4761,143 @@ class ImportDialog(QDialog):
             QFrame,
             QHBoxLayout,
             QLabel,
-            QListWidget,
-            QListWidgetItem,
             QVBoxLayout,
         )
 
-        dialog = QDialog(self)
-        dialog.setWindowTitle(tr(ctx, "Выбор файлов из архива"))
-        dialog.setMinimumSize(500, 400)
+        checked_state = {}
 
-        lay = QVBoxLayout(dialog)
+        while True:
+            dialog = QDialog(self)
+            dialog.setWindowTitle(title)
+            dialog.setMinimumSize(640, 420)
+            lay = QVBoxLayout(dialog)
 
-        # Информация об архиве
-        info_frame = QFrame()
-        info_frame.setObjectName("info_frame")
-        info_lay = QHBoxLayout(info_frame)
-        info_lay.setContentsMargins(8, 8, 8, 8)
-        info_label = QLabel(
-            tr(
-                ctx, "В архиве {count} файлов. Выберите те, которые нужно загрузить:"
-            ).format(count=len(file_list))
-        )
-        info_label.setObjectName("hint_label")
-        info_lay.addWidget(info_label, 1)
-        lay.addWidget(info_frame)
+            info_frame = QFrame()
+            info_frame.setObjectName("info_frame")
+            info_lay = QHBoxLayout(info_frame)
+            info_lay.setContentsMargins(8, 8, 8, 8)
+            info_label = QLabel(
+                info_text
+                if info_text is not None
+                else tr(
+                    ctx,
+                    "В архиве {count} файлов. Выберите те, которые нужно загрузить:",
+                ).format(count=len(entries))
+            )
+            info_label.setObjectName("hint_label")
+            info_lay.addWidget(info_label, 1)
+            lay.addWidget(info_frame)
 
-        # Список файлов с чекбоксами
-        list_widget = QListWidget()
-        list_widget.setSelectionMode(QListWidget.SelectionMode.NoSelection)
+            tree = QTreeWidget()
+            tree.setHeaderLabels([col0_label, tr(ctx, "Первая строка данных")])
+            tree.setRootIsDecorated(True)
+            tree.setUniformRowHeights(True)
 
-        # Группируем по папкам
-        files_by_folder = {}
-        for filename in file_list:
-            folder = os.path.dirname(filename)
-            if folder not in files_by_folder:
-                files_by_folder[folder] = []
-            files_by_folder[folder].append(filename)
+            files_by_folder = {}
+            for display_name, key in entries:
+                folder = os.path.dirname(display_name)
+                files_by_folder.setdefault(folder, []).append((display_name, key))
 
-        for folder in sorted(files_by_folder.keys()):
-            if folder:
-                folder_item = QListWidgetItem(folder + "/")
-                folder_item.setFlags(
-                    folder_item.flags() & ~Qt.ItemFlag.ItemIsSelectable
-                )
-                folder_item.setFont(QFont("", 0, QFont.Weight.Bold))
-                list_widget.addItem(folder_item)
-
-            for filename in sorted(files_by_folder[folder]):
-                item = QListWidgetItem(os.path.basename(filename))
-                item.setData(Qt.ItemDataRole.UserRole, filename)
+            def _add_file_item(parent, display_name, key):
+                sample = ""
+                try:
+                    sample = sample_getter(key) or ""
+                except Exception:  # noqa: BLE001 — образец не критичен
+                    sample = ""
+                leaf = os.path.basename(display_name)
+                item = QTreeWidgetItem([leaf, sample])
+                item.setData(0, Qt.ItemDataRole.UserRole, key)
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Checked)
-                list_widget.addItem(item)
+                item.setCheckState(0, checked_state.get(key, Qt.CheckState.Checked))
+                if sample:
+                    item.setToolTip(1, sample)
+                parent.addChild(item)
 
-        lay.addWidget(list_widget)
-
-        # Кнопки выбора всех/снять все
-        btn_lay = QHBoxLayout()
-        btn_select_all = QPushButton(tr(ctx, "Выбрать все"))
-        btn_select_all.clicked.connect(lambda: self._set_all_checked(list_widget, True))
-        btn_deselect_all = QPushButton(tr(ctx, "Снять все"))
-        btn_deselect_all.clicked.connect(
-            lambda: self._set_all_checked(list_widget, False)
-        )
-        btn_lay.addWidget(btn_select_all)
-        btn_lay.addWidget(btn_deselect_all)
-        btn_lay.addStretch(1)
-        lay.addLayout(btn_lay)
-
-        # Кнопки OK/Cancel
-        btn_box = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
-        )
-        btn_box.accepted.connect(dialog.accept)
-        btn_box.rejected.connect(dialog.reject)
-        lay.addWidget(btn_box)
-
-        if dialog.exec() != QDialog.DialogCode.Accepted:
-            return None
-
-        # Собираем выбранные файлы
-        selected = []
-        for i in range(list_widget.count()):
-            item = list_widget.item(i)
-            if item.checkState() == Qt.CheckState.Checked:
-                filename = item.data(Qt.ItemDataRole.UserRole)
-                if filename:
-                    selected.append(filename)
-
-        return selected if selected else None
-
-    def _set_all_checked(self, list_widget, checked):
-        """Устанавливает состояние чекбоксов для всех элементов списка."""
-        for i in range(list_widget.count()):
-            item = list_widget.item(i)
-            if item.flags() & Qt.ItemFlag.ItemIsUserCheckable:
-                if checked:
-                    item.setCheckState(Qt.CheckState.Checked)
+            for folder in sorted(files_by_folder.keys()):
+                if folder:
+                    folder_item = QTreeWidgetItem([folder + "/", ""])
+                    folder_item.setFlags(
+                        folder_item.flags() & ~Qt.ItemFlag.ItemIsSelectable
+                    )
+                    font = folder_item.font(0)
+                    font.setBold(True)
+                    folder_item.setFont(0, font)
+                    tree.addTopLevelItem(folder_item)
+                    for display_name, key in sorted(files_by_folder[folder]):
+                        _add_file_item(folder_item, display_name, key)
                 else:
-                    item.setCheckState(Qt.CheckState.Unchecked)
+                    for display_name, key in sorted(files_by_folder[folder]):
+                        _add_file_item(tree, display_name, key)
+
+            tree.expandAll()
+            tree.resizeColumnToContents(0)
+            tree.resizeColumnToContents(1)
+            lay.addWidget(tree)
+
+            btn_lay = QHBoxLayout()
+            btn_select_all = QPushButton(tr(ctx, "Выбрать все"))
+            btn_select_all.clicked.connect(
+                lambda _checked=False, t=tree: self._set_all_checked_tree(t, True)
+            )
+            btn_deselect_all = QPushButton(tr(ctx, "Снять все"))
+            btn_deselect_all.clicked.connect(
+                lambda _checked=False, t=tree: self._set_all_checked_tree(t, False)
+            )
+            btn_lay.addWidget(btn_select_all)
+            btn_lay.addWidget(btn_deselect_all)
+            btn_lay.addStretch(1)
+            lay.addLayout(btn_lay)
+
+            btn_box = QDialogButtonBox(
+                QDialogButtonBox.StandardButton.Ok
+                | QDialogButtonBox.StandardButton.Cancel
+            )
+            btn_box.accepted.connect(dialog.accept)
+            btn_box.rejected.connect(dialog.reject)
+            lay.addWidget(btn_box)
+
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                dialog.deleteLater()
+                return None
+
+            selected = []
+
+            def _collect(item, selected=selected):
+                key = item.data(0, Qt.ItemDataRole.UserRole)
+                state = item.checkState(0)
+                if key:
+                    checked_state[key] = state
+                    if state == Qt.CheckState.Checked:
+                        selected.append(key)
+                for k in range(item.childCount()):
+                    _collect(item.child(k))
+
+            for i in range(tree.topLevelItemCount()):
+                _collect(tree.topLevelItem(i))
+
+            if not selected:
+                dialog.deleteLater()
+                return None
+            dialog.deleteLater()
+            if validate is not None:
+                problem = validate(selected)
+                if problem is not None:
+                    _msg_warning(self, problem[0], problem[1])
+                    continue
+            return selected
+
+    def _set_all_checked_tree(self, tree, checked):
+        """Устанавливает состояние чекбоксов для всех файлов в дереве."""
+        state = Qt.CheckState.Checked if checked else Qt.CheckState.Unchecked
+
+        def _walk(item):
+            if item.data(0, Qt.ItemDataRole.UserRole) is not None:
+                item.setCheckState(0, state)
+            for k in range(item.childCount()):
+                _walk(item.child(k))
+
+        for i in range(tree.topLevelItemCount()):
+            _walk(tree.topLevelItem(i))
 
     def _read_spatial_via_ogr(self, path):
         """Читает пространственный файл и разбивает объекты по типам.
@@ -4339,10 +5340,21 @@ class ImportDialog(QDialog):
     def _current_units(self):
         """Возвращает 'degrees' или 'meters'.
 
-        Для пространственного входа — по СК файла.
-        Для ГМС — всегда градусы.
-        Для десятичного текста — по модулю значений.
+        Единицы определяются по содержимому данных, а не по настройке
+        отображения — та влияет только на результирующие колонки (→).
+        Для ручного ввода — по введённым значениям, при их отсутствии
+        по типу СК. Для пространственного входа — по СК файла.
+        Для ГМС — всегда градусы. Для десятичного текста — по модулю.
         """
+        if self._manual_entry:
+            units = self._detect_units_manual()
+            if units is not None:
+                return units
+            crs = self.crs_widget.crs()
+            if crs.isValid() and crs.isGeographic():
+                return "degrees"
+            return "meters"
+
         if self._is_spatial_input and self.spatial_data:
             crs = self.spatial_data[0]["layer"].crs()
             if crs and crs.isValid() and crs.isGeographic():
@@ -4353,28 +5365,82 @@ class ImportDialog(QDialog):
             return "degrees"
         return self._detect_units()
 
+    def _manual_entry_coord_values(self):
+        """Собирает введённые пары координат ручного ввода.
+
+        Возвращает список кортежей (v1, v2) числовых значений.
+        Пустые/некорректные пары пропускаются. Понимает десятичные
+        числа и ГМС (с символами или через пробел).
+        """
+        result = []
+        for block in self.data_blocks:
+            for row in block:
+                if len(row) < 4:
+                    continue
+                v1 = _parse_coord_value(str(row[2]))
+                v2 = _parse_coord_value(str(row[3]))
+                if v1 is not None and v2 is not None:
+                    result.append((v1, v2))
+        return result
+
+    def _detect_units_manual(self):
+        """Определяет единицы по введённым координатам ручного ввода.
+
+        Возвращает 'degrees', 'meters' или None, если данных ещё нет.
+        Порог — 180 (как в _detect_units): больше по модулю — метры.
+        """
+        pairs = self._manual_entry_coord_values()
+        if not pairs:
+            return None
+        max_abs = 0.0
+        for v1, v2 in pairs:
+            max_abs = max(max_abs, abs(v1), abs(v2))
+        return "degrees" if max_abs <= 180 else "meters"
+
+    def _combo_col_index(self, combo):
+        """Индекс колонки, если выпадашка синхронизирована с headers."""
+        i = combo.currentIndex()
+        if i <= 0:
+            return -1
+        col = i - 1
+        if col >= len(self.headers):
+            return -1
+        if combo.itemText(i) != self.headers[col]:
+            return -1
+        return col
+
     def _detect_units(self):
         """Определяет единицы по величине чисел в первых строках.
 
         Порог — 180. Всё, что больше по модулю, уже не может быть
-        широтой/долготой, значит метры.
+        широтой/долготой, значит метры. Если координатные колонки уже
+        выбраны — проверяются именно они.
         """
         if not self.rows:
             return "meters"
-        num_cols = self._find_numeric_columns()
-        if not num_cols:
+        xi = self._combo_col_index(self.x_combo)
+        yi = self._combo_col_index(self.y_combo)
+        if xi >= 0 and yi >= 0:
+            cols = [xi, yi]
+        else:
+            cols = self._find_numeric_columns()[:2]
+        if not cols:
             return "meters"
         sample = self.rows[: min(20, len(self.rows))]
         max_abs = 0.0
         for r in sample:
-            for j in num_cols[:2]:
+            for j in cols:
                 v = _num(self._cell(r, j))
                 if v is not None and abs(v) > max_abs:
                     max_abs = abs(v)
         return "degrees" if max_abs <= 180 else "meters"
 
     def _find_numeric_columns(self):
-        """Индексы колонок, где ≥70% значений — числа."""
+        """Индексы колонок, где ≥70% значений — числа.
+
+        Колонки-идентификаторы (Номер, №, id) и колонки-счётчики
+        (целые 1, 2, 3, ... подряд) исключаются — это не координаты.
+        """
         if not self.rows:
             return []
         n = max(len(r) for r in self.rows[:10])
@@ -4389,7 +5455,14 @@ class ImportDialog(QDialog):
                         ok += 1
             if tot and ok / tot >= 0.7:
                 cols.append(j)
-        return cols
+        result = []
+        for j in cols:
+            if j < len(self.headers) and _header_coord_role(self.headers[j]) == "id":
+                continue
+            if _looks_like_counter_col(sample, j):
+                continue
+            result.append(j)
+        return result
 
     def _find_hms_one_columns(self):
         """Индексы колонок, где ≥70% значений — валидные ГМС."""
@@ -4496,15 +5569,17 @@ class ImportDialog(QDialog):
                 raise ValueError(tr(ctx, "не выбраны колонки координат"))
             r1 = self._cell(row, xi)
             r2 = self._cell(row, yi)
-            v1 = _num(r1)
-            v2 = _num(r2)
+            # Единый разбор по содержимому: число или ГМС (с символами /
+            # через пробел). Настройка отображения здесь не участвует.
+            v1, err1 = _parse_decimal_or_hms(r1)
             if v1 is None:
                 raise ValueError(
-                    tr(ctx, "Коорд.1 = {value} — не число").format(value=r1)
+                    tr(ctx, "Коорд.1 = {value}: {error}").format(value=r1, error=err1)
                 )
+            v2, err2 = _parse_decimal_or_hms(r2)
             if v2 is None:
                 raise ValueError(
-                    tr(ctx, "Коорд.2 = {value} — не число").format(value=r2)
+                    tr(ctx, "Коорд.2 = {value}: {error}").format(value=r2, error=err2)
                 )
 
             units = self._current_units()
@@ -4659,6 +5734,11 @@ class ImportDialog(QDialog):
         display = []
         num = 0
 
+        max_verts = self._max_vertices_per_object()
+        max_objects = self._max_objects_preview()
+        hidden_rows_total = 0
+        shown_objects = 0
+
         for part in self.spatial_data:
             base = QgsWkbTypes.geometryType(part["wkb"])
             if base == _QgsWkbTypesGeom_Point:
@@ -4670,7 +5750,7 @@ class ImportDialog(QDialog):
 
             # Между группами разных типов (точки/линии/полигоны)
             # ставим серый разделитель, если это не первая группа.
-            if display:
+            if display and shown_objects < max_objects:
                 display.append(("divider",))
 
             for f in part["features"]:
@@ -4683,6 +5763,11 @@ class ImportDialog(QDialog):
                 verts = list(self._iter_vertices(g))
                 if not verts:
                     continue
+
+                if shown_objects >= max_objects:
+                    hidden_rows_total += len(verts)
+                    continue
+                shown_objects += 1
 
                 # Свойства объекта — считаем один раз.
                 if base == _QgsWkbTypesGeom_Polygon:
@@ -4697,7 +5782,7 @@ class ImportDialog(QDialog):
                     props = ("", "", "")
 
                 # Сколько вершин показывать и сколько скрыть.
-                show_count = min(len(verts), MAX_VERTICES_PER_OBJECT)
+                show_count = min(len(verts), max_verts)
                 hidden = len(verts) - show_count
 
                 for vi in range(show_count):
@@ -4728,6 +5813,9 @@ class ImportDialog(QDialog):
                 # Если объект длинный — добавим строку-заглушку.
                 if hidden > 0:
                     display.append(("skipped", hidden))
+
+        if hidden_rows_total > 0:
+            display.append(("skipped_total", hidden_rows_total))
 
         # --- Отрисовка ---
         self.preview.setRowCount(len(display))
@@ -4762,6 +5850,22 @@ class ImportDialog(QDialog):
                 self.preview.setSpan(i, 0, 1, len(headers))
                 continue
 
+            # Строка «... скрыто строк: N ...» (общий лимит предпросмотра).
+            if (
+                isinstance(row_data, tuple)
+                and len(row_data) == 2
+                and row_data[0] == "skipped_total"
+            ):
+                count = row_data[1]
+                item = QTableWidgetItem(
+                    tr(ctx, "... скрыто строк: {count} ...").format(count=count)
+                )
+                item.setBackground(QColor(240, 240, 240))
+                item.setForeground(QColor(120, 120, 120))
+                self.preview.setItem(i, 0, item)
+                self.preview.setSpan(i, 0, 1, len(headers))
+                continue
+
             # Обычная строка с данными.
             for j, val in enumerate(row_data):
                 self.preview.setItem(i, j, QTableWidgetItem(str(val)))
@@ -4788,6 +5892,19 @@ class ImportDialog(QDialog):
         """
         self.preview.blockSignals(True)
         self.preview.clear()
+
+        # В режиме ручного ввода заголовки исходных колонок зависят от
+        # текущей СК и порядка осей — пересобираем их при каждой отрисовке.
+        if self._manual_entry:
+            self.headers = self._manual_entry_headers()
+            self._fill_column_combos()
+            # Привязываем координатные колонки молча, чтобы не было рекурсии.
+            self.x_combo.blockSignals(True)
+            self.y_combo.blockSignals(True)
+            self.x_combo.setCurrentIndex(3)
+            self.y_combo.setCurrentIndex(4)
+            self.x_combo.blockSignals(False)
+            self.y_combo.blockSignals(False)
 
         valid_vnum = self._validate_vnum()
 
@@ -4844,22 +5961,35 @@ class ImportDialog(QDialog):
         # является отдельным объектом, и "———" только забивает таблицу.
         is_point = wkb == _QgsWkbTypesType_Point
 
+        max_verts = self._max_vertices_per_object()
+        max_objects = self._max_objects_preview()
+
+        hidden_rows_total = 0
         for i, obj_rows in enumerate(ordered_objects):
+            if i >= max_objects:
+                # Остальные объекты в таблицу не выводим — считаем их строки.
+                hidden_rows_total += len(obj_rows)
+                continue
+
             if i > 0 and not (is_point and len(obj_rows) == 1):
                 display.append(None)
                 self._preview_map.append(None)
 
-            if len(obj_rows) <= MAX_VERTICES_PER_OBJECT:
+            if len(obj_rows) <= max_verts:
                 for loc in obj_rows:
                     display.append(loc)
                     self._preview_map.append(loc)
             else:
-                for loc in obj_rows[:MAX_VERTICES_PER_OBJECT]:
+                for loc in obj_rows[:max_verts]:
                     display.append(loc)
                     self._preview_map.append(loc)
                 # Маркер пропуска. Хранится как спец-кортеж.
-                display.append(("skipped", len(obj_rows) - MAX_VERTICES_PER_OBJECT))
+                display.append(("skipped", len(obj_rows) - max_verts))
                 self._preview_map.append(None)
+
+        if hidden_rows_total > 0:
+            display.append(("skipped_total", hidden_rows_total))
+            self._preview_map.append(None)
 
         ctx = "ImportDialog"
         labels = self._axis_labels()
@@ -4898,13 +6028,28 @@ class ImportDialog(QDialog):
                 self.preview.setSpan(i, 0, 1, len(headers))
                 continue
 
+            if isinstance(loc, tuple) and len(loc) == 2 and loc[0] == "skipped_total":
+                count = loc[1]
+                item = QTableWidgetItem(
+                    tr(ctx, "... скрыто строк: {count} ...").format(count=count)
+                )
+                item.setBackground(QColor(240, 240, 240))
+                item.setForeground(QColor(120, 120, 120))
+                self.preview.setItem(i, 0, item)
+                self.preview.setSpan(i, 0, 1, len(headers))
+                continue
+
             bi, ri = loc
             row = self.data_blocks[bi][ri]
 
             for j in range(len(self.headers)):
                 val = self._cell(row, j)
                 item = QTableWidgetItem(str(val))
-                item.setFlags(item.flags() | _QT_ITEM_EDITABLE)
+                if self._manual_entry and j == 0:
+                    # «№» — счётчик, редактировать его нельзя.
+                    item.setFlags(item.flags() & ~_QT_ITEM_EDITABLE)
+                else:
+                    item.setFlags(item.flags() | _QT_ITEM_EDITABLE)
                 self.preview.setItem(i, j, item)
 
             try:
@@ -5163,17 +6308,6 @@ class ImportDialog(QDialog):
         elif chosen == act_del and all_same_block and contiguous:
             bi = block_rows[0][0]
             self._preview_delete_selected_rows(bi, block_rows)
-        elif chosen == act_del and all_same_block and not contiguous:
-            # Показываем предупреждение о несмежных строках
-            _msg_warning(
-                self,
-                tr(ctx, "Несмежные строки"),
-                tr(
-                    ctx,
-                    "Нельзя удалить несмежные строки.\n\n"
-                    "Выберите строки, идущие подряд без разрывов.",
-                ),
-            )
 
     def _on_preview_item_changed(self, item):
         """Записывает отредактированное значение ячейки обратно в данные.
@@ -5190,6 +6324,10 @@ class ImportDialog(QDialog):
 
         # Колонка должна быть из исходных данных.
         if col < 0 or col >= len(self.headers):
+            return
+
+        # В режиме ручного ввода колонка «№» — счётчик, не редактируется.
+        if self._manual_entry and col == 0:
             return
 
         if not (0 <= row < len(self._preview_map)):
@@ -5209,13 +6347,29 @@ class ImportDialog(QDialog):
         while len(block_row) <= col:
             block_row.append("")
 
-        block_row[col] = item.text()
+        new_text = item.text()
+
+        # Ручной ввод: если значение похоже на ГМС через пробел
+        # (55 36 23.589), добавляем символы градусов/минут/секунд.
+        # Распознаём по содержимому ячейки, независимо от настроек.
+        if self._manual_entry and col in (2, 3):
+            normalized = normalize_hms_input(new_text)
+            if normalized is not None and normalized != new_text:
+                new_text = normalized
+                self.preview.blockSignals(True)
+                item.setText(new_text)
+                self.preview.blockSignals(False)
+
+        block_row[col] = new_text
 
         # Плоский список строк — для _get_xy и повторных парсингов.
         self.rows = [r for b in self.data_blocks for r in b]
 
         # Обновляем предупреждение о СК и карту.
         self._update_crs_warning()
+        # В режиме ручного ввода пересчитываем результирующие колонки (→).
+        if self._manual_entry:
+            self._fill_preview()
         self._update_map_preview()
 
     def _preview_copy(self):
@@ -5353,48 +6507,94 @@ class ImportDialog(QDialog):
                 return False, None, None
         return True, ris_sorted[0], ris_sorted[-1]
 
+    def _manual_entry_headers(self):
+        """Заголовки исходных колонок для ручного ввода.
+
+        № — номер по счётчику (read-only);
+        Имя вершины — по умолчанию равно номеру (редактируется);
+        далее две координаты в порядке текущих настроек осей/порядка.
+        """
+        ctx = "ImportDialog"
+        labels = self._axis_labels()
+        return [tr(ctx, "№"), tr(ctx, "Имя вершины"), labels[0], labels[1]]
+
+    def _manual_entry_vertex_number(self):
+        """Возвращает следующий номер вершины (по счётчику)."""
+        return self._next_manual_vertex_number
+
+    def _manual_entry_new_row(self):
+        """Создаёт строку ручного ввода: №, Имя вершины (по умолчанию = №),
+        пустые координаты."""
+        num = self._manual_entry_vertex_number()
+        return [str(num), str(num), "", ""]
+
+    def _prepare_manual_entry_mode(self):
+        """Включает режим ручного ввода: создаёт исходные колонки,
+        привязывает координатные колонки и готовит счётчик номеров."""
+        self._manual_entry = True
+        # Ручной ввод всегда в десятичном формате (две колонки координат).
+        self.detected_format = FMT_DECIMAL
+        self.headers = self._manual_entry_headers()
+
+        # Сначала наполняем списки колонок, затем привязываем координаты.
+        self._fill_column_combos()
+        self.x_combo.setCurrentIndex(3)  # колонка 2 (координата 1)
+        self.y_combo.setCurrentIndex(4)  # колонка 3 (координата 2)
+
+        self._update_axis_labels()
+        self._update_axis_visibility()
+        self._next_manual_vertex_number = 1
+
+    def _manual_entry_recount(self):
+        """Пересчитывает счётчик номеров по количеству строк ручного ввода."""
+        self._next_manual_vertex_number = sum(len(b) for b in self.data_blocks) + 1
+
     def _preview_add_row_to_empty_table(self):
         """Добавляет первую строку в пустую таблицу.
 
-        Использует правильное количество колонок: если headers пуст —
-        2 колонки (координаты X, Y), иначе len(self.headers).
+        В отличие от загрузки из буфера/файла, здесь исходные колонки
+        создаются автоматически: №, Имя вершины и координаты. Данные
+        затем проходят тот же механизм обработки, что и обычная загрузка.
         """
-        n_cols = max(len(self.headers), 2)
-        empty = [""] * n_cols
-        self.data_blocks.append([empty])
+        self._prepare_manual_entry_mode()
+        row = self._manual_entry_new_row()
+        self.data_blocks.append([row])
+        self.rows = [r for b in self.data_blocks for r in b]
+        self._manual_entry_recount()
         self._rebuild_after_edit()
 
     def _preview_add_row_above(self, bi, ri):
         """Вставляет пустую строку ПЕРЕД указанной."""
-        n_cols = max(len(self.headers), 2)
-        empty = [""] * n_cols
-        self.data_blocks[bi].insert(ri, empty)
+        if self._manual_entry:
+            row = self._manual_entry_new_row()
+            self.data_blocks[bi].insert(ri, row)
+            self._manual_entry_recount()
+        else:
+            n_cols = max(len(self.headers), 2)
+            empty = [""] * n_cols
+            self.data_blocks[bi].insert(ri, empty)
         self._rebuild_after_edit()
 
     def _preview_add_row_below(self, bi, ri):
         """Вставляет пустую строку ПОСЛЕ указанной."""
-        n_cols = max(len(self.headers), 2)
-        empty = [""] * n_cols
-        self.data_blocks[bi].insert(ri + 1, empty)
+        if self._manual_entry:
+            row = self._manual_entry_new_row()
+            self.data_blocks[bi].insert(ri + 1, row)
+            self._manual_entry_recount()
+        else:
+            n_cols = max(len(self.headers), 2)
+            empty = [""] * n_cols
+            self.data_blocks[bi].insert(ri + 1, empty)
         self._rebuild_after_edit()
 
     def _preview_move_rows(self, bi, block_rows, direction):
         """Перемещает строки вверх (-1) или вниз (+1).
 
-        Проверяет смежность. Если не смежные — показывает предупреждение.
+        Проверяет смежность. Несмежные строки просто игнорируются
+        (пункт меню и горячие клавиши для них недоступны).
         """
-        ctx = "ImportDialog"
         contiguous, start_ri, _end_ri = self._preview_are_rows_contiguous(block_rows)
         if not contiguous:
-            _msg_warning(
-                self,
-                tr(ctx, "Несмежные строки"),
-                tr(
-                    ctx,
-                    "Нельзя переместить несмежные строки.\n\n"
-                    "Выберите строки, идущие подряд без разрывов.",
-                ),
-            )
             return
 
         # Определяем диапазон строк для перемещения
@@ -5435,17 +6635,6 @@ class ImportDialog(QDialog):
         if not self.data_blocks[bi]:
             del self.data_blocks[bi]
 
-        self._rebuild_after_edit()
-
-    def _preview_add_row_to_empty_table(self):
-        """Добавляет первую строку в пустую таблицу.
-
-        Использует правильное количество колонок: если headers пуст —
-        2 колонки (координаты X, Y), иначе len(self.headers).
-        """
-        n_cols = max(len(self.headers), 2)
-        empty = [""] * n_cols
-        self.data_blocks.append([empty])
         self._rebuild_after_edit()
 
     def _rebuild_after_edit(self):
@@ -5493,7 +6682,13 @@ class ImportDialog(QDialog):
             return False
 
         # --- Уровень 2: согласованность единиц ---
-        units = self._current_units()
+        if self._manual_entry:
+            units = self._detect_units_manual()
+            if units is None:
+                # Данных ещё нет — проверять нечего.
+                return True
+        else:
+            units = self._current_units()
         crs_is_geographic = crs.isGeographic()
 
         warn = None

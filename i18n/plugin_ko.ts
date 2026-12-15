@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>도</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>미터</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>결정되지 않음</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>데이터 가져오기</translation>
     </message>
@@ -279,6 +291,78 @@
       <translation>m²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>좌표 형식이 다릅니다</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>좌표 유형이 다릅니다(도 / 평면)</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>열 수가 다릅니다</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>좌표 열 위치가 다릅니다</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>헤더가 다릅니다</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: 열 — {cols}, 좌표 — {coords}, 유형 — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>파일을 함께 가져올 수 없습니다: 표 구조가 다릅니다({reason}).
+
+{details}
+
+구조가 같은 파일을 선택하거나 개별적으로 가져오세요.</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>구조가 일치하지 않습니다</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>파일 구조가 다릅니다</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>데이터 없음</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>선택한 파일의 좌표를 구문 분석할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>형식: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>머리글: 있음</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>머리글: 없음</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>파일 {idx}/{total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>미리 보기 준비 중…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>파일</translation>
     </message>
@@ -287,12 +371,28 @@
       <translation>지원되는 모든 형식 (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;텍스트 (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;공간 데이터 (*.shp *.geojson *.json *.kml *.gpkg);;압축 파일 (*.zip);;모든 파일 (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>비어 있음</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>파일 선택</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>선택된 파일: {count}. 가져올 파일을 선택하세요:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>GeoPackage로 저장</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>파일 읽는 중…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@
     <message>
       <source>файл «{path}»</source>
       <translation>파일 «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>비어 있음</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>данные</source>
       <translation>데이터</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>데이터 없음</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>불러온 객체: {total} (유형별 레이어: {layers})</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>«{name}» 파일은 올바른 ZIP 압축 파일이 아닙니다.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>압축 파일을 읽을 수 없습니다:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>빈 압축 파일</translation>
     </message>
@@ -415,26 +517,16 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
   • 공간 데이터: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>압축 파일 «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>«{name}» 파일은 올바른 ZIP 압축 파일이 아닙니다.</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>압축 파일을 읽을 수 없습니다:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>압축 파일에서 파일 선택</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>압축 파일에 {count}개의 파일이 있습니다. 불러올 파일을 선택하세요:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>첫 번째 데이터 행</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>머리글: 있음</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>머리글: 없음</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>형식: {fmt} ({units})</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>좌표 열이 선택되지 않았습니다</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>좌표1 = {value} — 숫자가 아닙니다</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>좌표2 = {value} — 숫자가 아닙니다</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>... 숨겨진 꼭짓점: {count} ...</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... 숨겨진 행: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ 번호</translation>
     </message>
@@ -657,24 +733,8 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>삭제</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>연속되지 않은 행</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>연속되지 않은 행은 삭제할 수 없습니다.
-
-끊김 없이 이어지는 행을 선택하세요.</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>연속되지 않은 행은 이동할 수 없습니다.
-
-끊김 없이 이어지는 행을 선택하세요.</translation>
+      <source>Имя вершины</source>
+      <translation>꼭짓점 이름</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>동, 북</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>도</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>미터</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>분 = {value} (60 미만이어야 함)</translation>
     </message>
@@ -922,6 +990,14 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>не число внутри ГМС</source>
       <translation>도분초 안에 숫자가 아닌 값이 있습니다</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>빈 값</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>좌표가 아닙니다</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>직각좌표(미터)에는 도분초 형식이 적용되지 않습니다.</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>표 설정</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>피처당 최대 행 수:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>미리 보기의 최대 피처 수:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>제한은 미리 보기 표에만 적용됩니다. 지도와 가져오기는 모든 데이터를 사용합니다.</translation>
     </message>
     <message>
       <source>Сбросить</source>

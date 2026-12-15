@@ -77,6 +77,18 @@
   <context>
     <name>ImportDialog</name>
     <message>
+      <source>градусы</source>
+      <translation>градусы</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>метры</translation>
+    </message>
+    <message>
+      <source>не определено</source>
+      <translation>не определено</translation>
+    </message>
+    <message>
       <source>Импорт данных</source>
       <translation>Импорт данных</translation>
     </message>
@@ -279,6 +291,78 @@
       <translation>м²</translation>
     </message>
     <message>
+      <source>разный формат записи координат</source>
+      <translation>разный формат записи координат</translation>
+    </message>
+    <message>
+      <source>разный тип координат (градусы / прямоугольные)</source>
+      <translation>разный тип координат (градусы / прямоугольные)</translation>
+    </message>
+    <message>
+      <source>разное число колонок</source>
+      <translation>разное число колонок</translation>
+    </message>
+    <message>
+      <source>разное расположение колонок координат</source>
+      <translation>разное расположение колонок координат</translation>
+    </message>
+    <message>
+      <source>разные заголовки</source>
+      <translation>разные заголовки</translation>
+    </message>
+    <message>
+      <source>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</source>
+      <translation>• {file}: колонок — {cols}, координаты — {coords}, тип — {kind}</translation>
+    </message>
+    <message>
+      <source>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</source>
+      <translation>Невозможно загрузить файлы вместе: у них разная структура таблицы ({reason}).
+
+{details}
+
+Выберите файлы с одинаковой структурой или загрузите их по отдельности.</translation>
+    </message>
+    <message>
+      <source>структура не совпадает</source>
+      <translation>структура не совпадает</translation>
+    </message>
+    <message>
+      <source>Разная структура файлов</source>
+      <translation>Разная структура файлов</translation>
+    </message>
+    <message>
+      <source>Нет данных</source>
+      <translation>Нет данных</translation>
+    </message>
+    <message>
+      <source>Не удалось разобрать координаты в выбранных файлах.</source>
+      <translation>Не удалось разобрать координаты в выбранных файлах.</translation>
+    </message>
+    <message>
+      <source>Формат: {fmt} ({units})</source>
+      <translation>Формат: {fmt} ({units})</translation>
+    </message>
+    <message>
+      <source>Заголовки: есть</source>
+      <translation>Заголовки: есть</translation>
+    </message>
+    <message>
+      <source>Заголовки: нет</source>
+      <translation>Заголовки: нет</translation>
+    </message>
+    <message>
+      <source>Файл {idx} из {total}: {file}</source>
+      <translation>Файл {idx} из {total}: {file}</translation>
+    </message>
+    <message>
+      <source>Подготовка предпросмотра…</source>
+      <translation>Подготовка предпросмотра…</translation>
+    </message>
+    <message>
       <source>Файл</source>
       <translation>Файл</translation>
     </message>
@@ -287,12 +371,28 @@
       <translation>Все поддерживаемые (*.csv *.txt *.tab *.xls *.xlsx *.ods *.shp *.geojson *.json *.kml *.gpkg *.zip);;Текстовые (*.csv *.txt *.tab);;Excel (*.xls *.xlsx *.ods);;Пространственные (*.shp *.geojson *.json *.kml *.gpkg);;Архивы (*.zip);;Все файлы (*.*)</translation>
     </message>
     <message>
+      <source>Пусто</source>
+      <translation>Пусто</translation>
+    </message>
+    <message>
+      <source>Выбор файлов</source>
+      <translation>Выбор файлов</translation>
+    </message>
+    <message>
+      <source>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</source>
+      <translation>Выбрано файлов: {count}. Отметьте те, которые нужно загрузить:</translation>
+    </message>
+    <message>
       <source>Сохранить в GeoPackage</source>
       <translation>Сохранить в GeoPackage</translation>
     </message>
     <message>
       <source>GeoPackage (*.gpkg)</source>
       <translation>GeoPackage (*.gpkg)</translation>
+    </message>
+    <message>
+      <source>Чтение файла…</source>
+      <translation>Чтение файла…</translation>
     </message>
     <message>
       <source>Ошибка</source>
@@ -307,10 +407,6 @@
     <message>
       <source>файл «{path}»</source>
       <translation>файл «{path}»</translation>
-    </message>
-    <message>
-      <source>Пусто</source>
-      <translation>Пусто</translation>
     </message>
     <message>
       <source>В буфере нет текста</source>
@@ -347,10 +443,6 @@
     <message>
       <source>данные</source>
       <translation>данные</translation>
-    </message>
-    <message>
-      <source>Нет данных</source>
-      <translation>Нет данных</translation>
     </message>
     <message>
       <source>Не похоже на координаты</source>
@@ -397,6 +489,16 @@
       <translation>Загружено объектов: {total} (слоёв по типам: {layers})</translation>
     </message>
     <message>
+      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
+      <translation>Файл «{name}» не является корректным ZIP-архивом.</translation>
+    </message>
+    <message>
+      <source>Не удалось прочитать архив:
+{e}</source>
+      <translation>Не удалось прочитать архив:
+{e}</translation>
+    </message>
+    <message>
       <source>Пустой архив</source>
       <translation>Пустой архив</translation>
     </message>
@@ -415,26 +517,16 @@
   • Пространственные: .shp, .geojson, .json, .kml, .gpkg</translation>
     </message>
     <message>
-      <source>архив «{zip}» / {file}</source>
-      <translation>архив «{zip}» / {file}</translation>
-    </message>
-    <message>
-      <source>Файл «{name}» не является корректным ZIP-архивом.</source>
-      <translation>Файл «{name}» не является корректным ZIP-архивом.</translation>
-    </message>
-    <message>
-      <source>Не удалось прочитать архив:
-{e}</source>
-      <translation>Не удалось прочитать архив:
-{e}</translation>
-    </message>
-    <message>
       <source>Выбор файлов из архива</source>
       <translation>Выбор файлов из архива</translation>
     </message>
     <message>
       <source>В архиве {count} файлов. Выберите те, которые нужно загрузить:</source>
       <translation>В архиве {count} файлов. Выберите те, которые нужно загрузить:</translation>
+    </message>
+    <message>
+      <source>Первая строка данных</source>
+      <translation>Первая строка данных</translation>
     </message>
     <message>
       <source>Выбрать все</source>
@@ -493,28 +585,8 @@
   55	43	28.05	36	21	49.94</translation>
     </message>
     <message>
-      <source>Заголовки: есть</source>
-      <translation>Заголовки: есть</translation>
-    </message>
-    <message>
-      <source>Заголовки: нет</source>
-      <translation>Заголовки: нет</translation>
-    </message>
-    <message>
-      <source>Формат: {fmt} ({units})</source>
-      <translation>Формат: {fmt} ({units})</translation>
-    </message>
-    <message>
       <source>не выбраны колонки координат</source>
       <translation>не выбраны колонки координат</translation>
-    </message>
-    <message>
-      <source>Коорд.1 = {value} — не число</source>
-      <translation>Коорд.1 = {value} — не число</translation>
-    </message>
-    <message>
-      <source>Коорд.2 = {value} — не число</source>
-      <translation>Коорд.2 = {value} — не число</translation>
     </message>
     <message>
       <source>Коорд.1 = {value}: {error}</source>
@@ -601,6 +673,10 @@
       <translation>... скрыто вершин: {count} ...</translation>
     </message>
     <message>
+      <source>... скрыто строк: {count} ...</source>
+      <translation>... скрыто строк: {count} ...</translation>
+    </message>
+    <message>
       <source>→ №</source>
       <translation>→ №</translation>
     </message>
@@ -657,24 +733,8 @@
       <translation>Удалить</translation>
     </message>
     <message>
-      <source>Несмежные строки</source>
-      <translation>Несмежные строки</translation>
-    </message>
-    <message>
-      <source>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Нельзя удалить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</translation>
-    </message>
-    <message>
-      <source>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</source>
-      <translation>Нельзя переместить несмежные строки.
-
-Выберите строки, идущие подряд без разрывов.</translation>
+      <source>Имя вершины</source>
+      <translation>Имя вершины</translation>
     </message>
     <message>
       <source>Неверная система координат</source>
@@ -904,6 +964,14 @@
       <translation>Восток, Север</translation>
     </message>
     <message>
+      <source>градусы</source>
+      <translation>градусы</translation>
+    </message>
+    <message>
+      <source>метры</source>
+      <translation>метры</translation>
+    </message>
+    <message>
       <source>минуты = {value} (должны быть &lt; 60)</source>
       <translation>минуты = {value} (должны быть &lt; 60)</translation>
     </message>
@@ -922,6 +990,14 @@
     <message>
       <source>не число внутри ГМС</source>
       <translation>не число внутри ГМС</translation>
+    </message>
+    <message>
+      <source>пустое значение</source>
+      <translation>пустое значение</translation>
+    </message>
+    <message>
+      <source>не похоже на координату</source>
+      <translation>не похоже на координату</translation>
     </message>
     <message>
       <source>Десятичные</source>
@@ -1045,6 +1121,22 @@
     <message>
       <source>Для прямоугольных координат (метры) формат ГГММСС не применяется.</source>
       <translation>Для прямоугольных координат (метры) формат ГГММСС не применяется.</translation>
+    </message>
+    <message>
+      <source>Настройки таблицы</source>
+      <translation>Настройки таблицы</translation>
+    </message>
+    <message>
+      <source>Максимум строк на объект:</source>
+      <translation>Максимум строк на объект:</translation>
+    </message>
+    <message>
+      <source>Максимум объектов в предпросмотре:</source>
+      <translation>Максимум объектов в предпросмотре:</translation>
+    </message>
+    <message>
+      <source>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</source>
+      <translation>Ограничения действуют только на таблицу предпросмотра. Карта и импорт используют все данные.</translation>
     </message>
     <message>
       <source>Сбросить</source>
