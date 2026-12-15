@@ -131,6 +131,11 @@ _QT_BTN_ROLE_RESET = QDialogButtonBox.ButtonRole.ResetRole
 _QT_ITEM_EDITABLE = Qt.ItemFlag.ItemIsEditable
 _QEVENT_MOUSE_PRESS = QEvent.Type.MouseButtonPress
 _QT_RIGHT_BUTTON = Qt.MouseButton.RightButton
+_QT_KEY_INSERT = Qt.Key.Key_Insert
+_QT_KEY_C = Qt.Key.Key_C
+_QT_KEY_UP = Qt.Key.Key_Up
+_QT_KEY_DOWN = Qt.Key.Key_Down
+_QT_CONTROL_MODIFIER = Qt.KeyboardModifier.ControlModifier
 
 # ---------- QGIS-константы (scoped enums, QGIS 3.28+ / 4.x) ----------
 _QgsWkbTypesType_Point = QgsWkbTypes.Type.Point
@@ -6140,7 +6145,7 @@ class ImportDialog(QDialog):
         if obj is self.preview and event.type() == QEvent.Type.KeyPress:
             if not self.data_blocks:
                 # Пустая таблица: Insert добавляет первую строку
-                if event.key() == Qt.Key_Insert:
+                if event.key() == _QT_KEY_INSERT:
                     self._preview_add_row_to_empty_table()
                     return True
                 return super().eventFilter(obj, event)
@@ -6160,22 +6165,25 @@ class ImportDialog(QDialog):
             bi, ri = self._preview_map[preview_row]
 
             # Insert: добавить строку выше
-            if event.key() == Qt.Key_Insert:
+            if event.key() == _QT_KEY_INSERT:
                 self._preview_add_row_above(bi, ri)
                 return True
 
             # Ctrl+Insert: добавить строку ниже
-            if event.key() == Qt.Key_Insert and event.modifiers() & Qt.ControlModifier:
+            if (
+                event.key() == _QT_KEY_INSERT
+                and event.modifiers() & _QT_CONTROL_MODIFIER
+            ):
                 self._preview_add_row_below(bi, ri)
                 return True
 
             # Ctrl+C: копировать выделенные ячейки
-            if event.key() == Qt.Key_C and event.modifiers() & Qt.ControlModifier:
+            if event.key() == _QT_KEY_C and event.modifiers() & _QT_CONTROL_MODIFIER:
                 self._preview_copy()
                 return True
 
             # Ctrl+↑: переместить выделенные строки вверх
-            if event.key() == Qt.Key_Up and event.modifiers() & Qt.ControlModifier:
+            if event.key() == _QT_KEY_UP and event.modifiers() & _QT_CONTROL_MODIFIER:
                 selected_rows = self._preview_get_selected_rows()
                 if selected_rows:
                     block_rows = self._preview_get_block_rows(selected_rows)
@@ -6184,7 +6192,7 @@ class ImportDialog(QDialog):
                 return True
 
             # Ctrl+↓: переместить выделенные строки вниз
-            if event.key() == Qt.Key_Down and event.modifiers() & Qt.ControlModifier:
+            if event.key() == _QT_KEY_DOWN and event.modifiers() & _QT_CONTROL_MODIFIER:
                 selected_rows = self._preview_get_selected_rows()
                 if selected_rows:
                     block_rows = self._preview_get_block_rows(selected_rows)

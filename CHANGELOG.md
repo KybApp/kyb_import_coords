@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.2] - 2026-12-15
+### Fixed
+- Qt6 compatibility: preview-table hotkeys used PyQt5-only unscoped enum constants (`Qt.Key_Insert`, `Qt.ControlModifier`, etc.). They now go through the compatibility block: `_QT_KEY_INSERT`, `_QT_KEY_C`, `_QT_KEY_UP`, `_QT_KEY_DOWN`, `_QT_CONTROL_MODIFIER` (scoped `Qt.Key.*` / `Qt.KeyboardModifier.*`) — works on QGIS 3.28 (PyQt5 5.15+) and QGIS 4.x (PyQt6).
+
 ## [0.23.1] - 2026-12-14
 ### Fixed
 - Multi-file merge: coordinate columns are detected per file (X/Y headers first; counter/id columns like «Номер» are never treated as coordinates).
