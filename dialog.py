@@ -1769,6 +1769,7 @@ class ImportDialog(QDialog):
         self.preview.installEventFilter(self)
         pb_layout.addWidget(self.preview, 1)
         self.minimum_points_note = QLabel()
+        self.minimum_points_note.setObjectName("warning_label")
         self.minimum_points_note.setWordWrap(True)
         self.minimum_points_note.hide()
         pb_layout.addWidget(self.minimum_points_note)
@@ -1809,8 +1810,12 @@ class ImportDialog(QDialog):
         self.full_extent_button.setAccessibleName(full_extent_text)
         self.full_extent_button.setEnabled(False)
         self.full_extent_button.clicked.connect(self._zoom_to_preview_extent)
+        button_holder = QWidget()
+        button_layout = QHBoxLayout(button_holder)
+        button_layout.setContentsMargins(0, 10, 10, 0)
+        button_layout.addWidget(self.full_extent_button)
         grid.addWidget(
-            self.full_extent_button,
+            button_holder,
             0,
             0,
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop,

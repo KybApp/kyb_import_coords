@@ -17,7 +17,7 @@ from qgis.core import (
     QgsRectangle,
 )
 from qgis.gui import QgsMapCanvas, QgsMessageBar
-from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtCore import QPoint, Qt
 from qgis.PyQt.QtTest import QTest
 from qgis.PyQt.QtWidgets import QMainWindow
 
@@ -80,6 +80,9 @@ class PreviewImportTest(unittest.TestCase):
         QTest.keyClick(self.ui.preview, Qt.Key.Key_Insert, modifier)
 
     def test_note_and_keyboard_insertion(self):
+        self.assertEqual(
+            self.ui.minimum_points_note.objectName(), self.ui.crs_warning.objectName()
+        )
         for name, minimum in (
             ("Линия", 2),
             ("Мультилиния", 2),
@@ -134,6 +137,16 @@ class PreviewImportTest(unittest.TestCase):
         self.assertEqual(self.iface.canvas.extent(), main)
         self.ui.on_clear()
         self.assertFalse(self.ui.full_extent_button.isEnabled())
+
+    def test_full_extent_button_padding(self):
+        canvas = self.ui.map_canvas
+        button = self.ui.full_extent_button
+        for width in (1240, 1450):
+            self.ui.resize(width, 820)
+            self.app.processEvents()
+            origin = button.mapTo(canvas.parentWidget(), QPoint()) - canvas.pos()
+            self.assertEqual(origin.y(), 10)
+            self.assertEqual(canvas.width() - origin.x() - button.width(), 10)
 
     def test_single_point_import_in_a_different_map_crs(self):
         self.select_geometry("Точка")
