@@ -4860,7 +4860,7 @@ class ImportDialog(QDialog):
         while True:
             dialog = QDialog(self)
             dialog.setWindowTitle(title)
-            dialog.setMinimumSize(640, 420)
+            dialog.setMinimumSize(960, 420)
             lay = QVBoxLayout(dialog)
 
             info_frame = QFrame()
@@ -4907,6 +4907,7 @@ class ImportDialog(QDialog):
             for folder in sorted(files_by_folder.keys()):
                 if folder:
                     folder_item = QTreeWidgetItem([folder + "/", ""])
+                    folder_item.setToolTip(0, folder)
                     folder_item.setFlags(
                         folder_item.flags() & ~Qt.ItemFlag.ItemIsSelectable
                     )
@@ -4921,8 +4922,8 @@ class ImportDialog(QDialog):
                         _add_file_item(tree, display_name, key)
 
             tree.expandAll()
-            tree.resizeColumnToContents(0)
-            tree.resizeColumnToContents(1)
+            tree.setColumnWidth(0, 450)
+            tree.header().setStretchLastSection(True)
             lay.addWidget(tree)
 
             btn_lay = QHBoxLayout()

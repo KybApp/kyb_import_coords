@@ -33,3 +33,6 @@ dialog.py.bak_before_wrap
 
 # Ruff
 .ruff_cache/
+
+# Локальные архивы релизов
+/dist/

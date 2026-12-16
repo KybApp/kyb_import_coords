@@ -20,7 +20,7 @@ from qgis.core import (
 from qgis.gui import QgsMapCanvas, QgsMessageBar
 from qgis.PyQt.QtCore import QPoint, Qt
 from qgis.PyQt.QtTest import QTest
-from qgis.PyQt.QtWidgets import QMainWindow
+from qgis.PyQt.QtWidgets import QDialog, QMainWindow, QTreeWidget
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = Path(__file__).resolve().parents[1]
@@ -172,6 +172,31 @@ class PreviewImportTest(unittest.TestCase):
             origin = button.mapTo(canvas.parentWidget(), QPoint()) - canvas.pos()
             self.assertEqual(origin.y(), 10)
             self.assertEqual(canvas.width() - origin.x() - button.width(), 10)
+
+    def test_file_selector_reserves_space_for_data(self):
+        folder = "C:/" + "/".join(["very-long-folder-name"] * 15)
+
+        def inspect(selector):
+            selector.show()
+            self.app.processEvents()
+            tree = selector.findChild(QTreeWidget)
+            self.assertGreaterEqual(selector.minimumWidth(), 960)
+            visible_data = tree.viewport().width() - tree.columnViewportPosition(1)
+            self.assertGreaterEqual(visible_data, 350)
+            group = tree.topLevelItem(0)
+            self.assertEqual(group.toolTip(0), folder)
+            self.assertEqual(group.child(0).text(1), "11, 22, 33")
+            selector.hide()
+            return QDialog.DialogCode.Accepted
+
+        with patch.object(QDialog, "exec", inspect):
+            selected = self.ui._show_file_list_dialog(
+                [(f"{folder}/data.csv", "data")],
+                "Files",
+                "File",
+                lambda _: "11, 22, 33",
+            )
+        self.assertEqual(selected, ["data"])
 
     def test_single_point_import_in_a_different_map_crs(self):
         self.select_geometry("Точка")
