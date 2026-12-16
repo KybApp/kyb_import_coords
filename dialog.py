@@ -7497,7 +7497,7 @@ class ImportDialog(QDialog):
     def _fill_layer(self, layer, feats):
         """Пакетно добавляет объекты в слой и обновляет охват."""
         prov = layer.dataProvider()
-        ok, _ = prov.addFeatures(feats, QgsFeatureSink.RollBackOnErrors)
+        ok, _ = prov.addFeatures(feats, QgsFeatureSink.Flag.RollBackOnErrors)
         if ok:
             layer.updateExtents()
         return ok

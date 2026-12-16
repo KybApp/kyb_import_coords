@@ -5,6 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.25.2] - 2026-12-16
+### Fixed
+- Use the Qt6-compatible rollback flag when writing imported features.
+
 ## [0.25.1] - 2026-12-16
 ### Fixed
 - The ZIP and multi-file selector is wider and keeps the first data row visible even when folder paths are long. Hover over a folder to see its full path.
