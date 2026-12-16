@@ -101,6 +101,10 @@
       <translation>Kaart:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Volledig bereik</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Help</translation>
     </message>
@@ -705,6 +709,10 @@ Voorbeelden:
       <translation>→ Omtrek/lengte, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Minimumaantal punten voor dit geometrietype: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Rij toevoegen</translation>
     </message>
@@ -903,6 +911,10 @@ Corrigeer de brongegevens en laad opnieuw.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Lagen toegevoegd: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Kon objecten niet naar laag ‘{name}’ schrijven.</translation>
     </message>
   </context>
   <context>

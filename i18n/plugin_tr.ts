@@ -101,6 +101,10 @@
       <translation>Harita:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Tam yayılım</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Yardım</translation>
     </message>
@@ -705,6 +709,10 @@ Her satırın bir nokta olduğu ve sütunların sayı içerdiği bir tablo bekle
       <translation>→ Çevre/uzunluk, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Bu geometri türü için gereken en az nokta sayısı: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Satır ekle</translation>
     </message>
@@ -903,6 +911,10 @@ Kaynak verileri düzeltip yeniden yükleyin.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Eklenen katman: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Öznitelikler ‘{name}’ katmanına yazılamadı.</translation>
     </message>
   </context>
   <context>

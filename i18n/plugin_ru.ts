@@ -101,6 +101,10 @@
       <translation>Карта:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Полный охват</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Справка</translation>
     </message>
@@ -705,6 +709,10 @@
       <translation>→ Периметр/длина, м</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>При заданном типе геометрии минимальное количество точек: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Добавить строку</translation>
     </message>
@@ -903,6 +911,10 @@
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Добавлено слоёв: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Не удалось записать объекты в слой «{name}».</translation>
     </message>
   </context>
   <context>

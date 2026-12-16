@@ -101,6 +101,10 @@
       <translation>Carte :</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Étendue totale</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Aide</translation>
     </message>
@@ -705,6 +709,10 @@ Exemples :
       <translation>→ Périmètre/longueur, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Nombre minimal de points pour ce type de géométrie : {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Ajouter une ligne</translation>
     </message>
@@ -903,6 +911,10 @@ Corrigez les données source et rechargez.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Couches ajoutées : {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Impossible d’écrire les entités dans la couche « {name} ».</translation>
     </message>
   </context>
   <context>

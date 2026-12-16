@@ -101,6 +101,10 @@
       <translation>地图：</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>全图范围</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>帮助</translation>
     </message>
@@ -705,6 +709,10 @@
       <translation>→ 周长/长度, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>此几何类型所需的最少点数：{count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>添加行</translation>
     </message>
@@ -903,6 +911,10 @@
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>已添加图层：{count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>无法将要素写入图层“{name}”。</translation>
     </message>
   </context>
   <context>

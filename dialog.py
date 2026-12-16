@@ -76,6 +76,7 @@ from qgis.PyQt.QtWidgets import (
     QStackedWidget,
     QTableWidget,
     QTableWidgetItem,
+    QToolButton,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -104,7 +105,10 @@ from qgis.core import (
     Qgis,
     QgsApplication,
     QgsCoordinateReferenceSystem,
+    QgsCoordinateTransform,
+    QgsCsException,
     QgsFeature,
+    QgsFeatureSink,
     QgsField,
     QgsFillSymbol,
     QgsGeometry,
@@ -276,9 +280,10 @@ def _num(s):
     if not s:
         return None
     try:
-        return float(s)
+        value = float(s)
     except (ValueError, TypeError):
         return None
+    return value if math.isfinite(value) else None
 
 
 def _is_num_or_hms(c):
@@ -1479,6 +1484,7 @@ class ImportDialog(QDialog):
         # Список временных слоёв превью (номера, площади). Живут
         # только пока открыто окно.
         self._preview_layers = []
+        self._preview_extent = None
         # Накопитель общей площади для индикатора в углу карты.
         self._total_area_m2 = 0.0
 
@@ -1762,6 +1768,10 @@ class ImportDialog(QDialog):
         # только текущую ячейку, минуя _preview_copy.
         self.preview.installEventFilter(self)
         pb_layout.addWidget(self.preview, 1)
+        self.minimum_points_note = QLabel()
+        self.minimum_points_note.setWordWrap(True)
+        self.minimum_points_note.hide()
+        pb_layout.addWidget(self.minimum_points_note)
 
         # Карта + масштабная линейка в левом нижнем углу.
         map_block = QWidget()
@@ -1789,6 +1799,22 @@ class ImportDialog(QDialog):
         )
         self.total_area_label.setVisible(False)
         grid.addWidget(self.total_area_label, 0, 0, _QT_ALIGN_LEFT_TOP)
+
+        self.full_extent_button = QToolButton()
+        self.full_extent_button.setIcon(
+            QgsApplication.getThemeIcon("/mActionZoomFullExtent.svg")
+        )
+        full_extent_text = tr("ImportDialog", "Полный охват")
+        self.full_extent_button.setToolTip(full_extent_text)
+        self.full_extent_button.setAccessibleName(full_extent_text)
+        self.full_extent_button.setEnabled(False)
+        self.full_extent_button.clicked.connect(self._zoom_to_preview_extent)
+        grid.addWidget(
+            self.full_extent_button,
+            0,
+            0,
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop,
+        )
 
         mb_layout.addWidget(canvas_holder, 1)
 
@@ -2283,6 +2309,8 @@ class ImportDialog(QDialog):
         """Смена типа геометрии → обновить видимость опций и превью."""
         self._update_options_visibility()
         self._refresh_existing_layers()
+        if self.rows and not self._is_spatial_input:
+            self._fill_preview()
         self._update_map_preview()
 
     def _on_crs_changed(self):
@@ -2805,7 +2833,7 @@ class ImportDialog(QDialog):
             )
 
             v = s.value(SETTINGS_PREFIX + "vnum_mode", "Авто (по объектам)", type=str)
-            i = self.vnum_mode_combo.findText(v)
+            i = self.vnum_mode_combo.findText(tr("KYB", v))
             if i >= 0:
                 self.vnum_mode_combo.setCurrentIndex(i)
 
@@ -2896,6 +2924,10 @@ class ImportDialog(QDialog):
 
     def _clear_rubber(self):
         """Стирает всё нарисованное на превью-карте."""
+        self._preview_extent = None
+        self.full_extent_button.setEnabled(False)
+        self._total_area_m2 = 0.0
+        self.total_area_label.hide()
         try:
             self.rb_point.reset(_QgsWkbTypesGeom_Point)
             self.rb_line.reset(_QgsWkbTypesGeom_Line)
@@ -2972,10 +3004,6 @@ class ImportDialog(QDialog):
         if self._is_spatial_input:
             self._update_spatial_map_preview()
             return
-
-        # Сбрасываем индикатор общей площади — пересчитается ниже.
-        self._total_area_m2 = 0.0
-        self.total_area_label.setVisible(False)
 
         if not self.data_blocks:
             self.map_canvas.refresh()
@@ -3088,7 +3116,6 @@ class ImportDialog(QDialog):
             self.map_canvas.setLayers(list(self._preview_layers))
 
         self._apply_map_extent(rect)
-        self.map_canvas.refresh()
 
     def _apply_map_extent(self, rect):
         """Центрирует карту по охвату геометрии.
@@ -3098,7 +3125,8 @@ class ImportDialog(QDialog):
         True. В этом случае немного расширяем охват, чтобы карта
         отцентрировалась и точка была видна.
         """
-        if rect is None:
+        if rect is None or rect.isNull() or not rect.isFinite():
+            self.map_canvas.refresh()
             return
         if rect.isEmpty():
             # Нулевой размер хотя бы по одной оси — добавляем отступ,
@@ -3109,7 +3137,14 @@ class ImportDialog(QDialog):
             rect.grow(pad)
         rect = QgsRectangle(rect)
         rect.scale(1.15)
-        self.map_canvas.setExtent(rect)
+        self._preview_extent = rect
+        self.full_extent_button.setEnabled(True)
+        self._zoom_to_preview_extent()
+
+    def _zoom_to_preview_extent(self):
+        if self._preview_extent is not None:
+            self.map_canvas.setExtent(self._preview_extent)
+            self.map_canvas.refresh()
 
     def _update_spatial_map_preview(self):
         """Рисует объекты из пространственного файла.
@@ -3125,8 +3160,6 @@ class ImportDialog(QDialog):
         """
         self._clear_rubber()
         self._clear_temp_layer()
-        self._total_area_m2 = 0.0
-        self.total_area_label.setVisible(False)
 
         if not self.spatial_data:
             self.map_canvas.refresh()
@@ -3226,7 +3259,6 @@ class ImportDialog(QDialog):
             self.total_area_label.setVisible(True)
 
         self._apply_map_extent(rect)
-        self.map_canvas.refresh()
 
     def _iter_vertices(self, geom):
         """Идёт по всем вершинам геометрии, включая мульти-части.
@@ -4220,6 +4252,7 @@ class ImportDialog(QDialog):
         self.preview.clear()
         self.preview.setRowCount(0)
         self.preview.setColumnCount(0)
+        self.minimum_points_note.hide()
         self.preview.blockSignals(False)
 
         self.format_label.setText(tr("ImportDialog", "Формат: —"))
@@ -4280,6 +4313,7 @@ class ImportDialog(QDialog):
         self.preview.clear()
         self.preview.setRowCount(0)
         self.preview.setColumnCount(0)
+        self.minimum_points_note.hide()
         self.format_label.setText(tr("ImportDialog", "Формат: —"))
         self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
 
@@ -5185,6 +5219,7 @@ class ImportDialog(QDialog):
         self.preview.clear()
         self.preview.setRowCount(0)
         self.preview.setColumnCount(0)
+        self.minimum_points_note.hide()
         self.format_label.setText(tr("ImportDialog", "Формат: —"))
         self.headers_label.setText(tr("ImportDialog", "Заголовки: —"))
         self._clear_rubber()
@@ -5780,6 +5815,7 @@ class ImportDialog(QDialog):
         геодезии), а не X, Y — так пользователю привычнее.
         """
         self.preview.blockSignals(True)
+        self.preview.clearSpans()
         self.preview.clear()
 
         # Единицы и подписи колонок — по СК файла.
@@ -5970,6 +6006,7 @@ class ImportDialog(QDialog):
             выводится строка «... ещё N вершин скрыто ...».
         """
         self.preview.blockSignals(True)
+        self.preview.clearSpans()
         self.preview.clear()
 
         # В режиме ручного ввода заголовки исходных колонок зависят от
@@ -5988,18 +6025,26 @@ class ImportDialog(QDialog):
         valid_vnum = self._validate_vnum()
 
         parsed_blocks = []
+        row_indexes = []
         for block in self.data_blocks:
             pblock = []
-            for row in block:
+            indexes = []
+            for ri, row in enumerate(block):
                 try:
                     x, y = self._get_xy(row)
-                    pblock.append((x, y, row))
                 except ValueError:
-                    pblock.append((0, 0, row))
+                    continue
+                pblock.append((x, y, row))
+                indexes.append(ri)
             parsed_blocks.append(pblock)
+            row_indexes.append(indexes)
 
         wkb = GEOM_WKB[_geom_key(self.geom_combo.currentText())]
-        meta, _ = self._calculate_meta(parsed_blocks, wkb)
+        parsed_meta, _ = self._calculate_meta(parsed_blocks, wkb)
+        meta = {
+            (bi, row_indexes[bi][ri]): info for (bi, ri), info in parsed_meta.items()
+        }
+        self._update_minimum_points_note(wkb)
 
         objects_data = self._build_objects_data(parsed_blocks, wkb)
         row_to_obj = {}
@@ -6010,24 +6055,19 @@ class ImportDialog(QDialog):
         # --- Собираем объекты (группировка по obj_num) ---
         ordered_objects = []
         current_obj = []
-        last_obj_num = None
+        last_key = None
 
         for bi, block in enumerate(self.data_blocks):
-            for ri, r in enumerate(block):
+            for ri in range(len(block)):
                 obj_info = meta.get((bi, ri))
-                # Пропускаем замыкающие точки полигонов: их нет в meta,
-                # потому что _split_polygon_points их отбрасывает.
-                if obj_info is None:
-                    continue
-                obj_num = obj_info[0]
-
-                if last_obj_num is not None and obj_num != last_obj_num:
-                    if current_obj:
-                        ordered_objects.append(current_obj)
+                # Строки без готовой геометрии всё равно нужны для редактирования.
+                key = (bi, obj_info[0] if obj_info is not None else None)
+                if current_obj and key != last_key:
+                    ordered_objects.append(current_obj)
                     current_obj = []
 
                 current_obj.append((bi, ri))
-                last_obj_num = obj_num
+                last_key = key
 
         if current_obj:
             ordered_objects.append(current_obj)
@@ -6050,7 +6090,12 @@ class ImportDialog(QDialog):
                 hidden_rows_total += len(obj_rows)
                 continue
 
-            if i > 0 and not (is_point and len(obj_rows) == 1):
+            if (
+                i > 0
+                and not is_point
+                and obj_rows[0] in meta
+                and ordered_objects[i - 1][-1] in meta
+            ):
                 display.append(None)
                 self._preview_map.append(None)
 
@@ -6135,8 +6180,10 @@ class ImportDialog(QDialog):
                 e_or_lon, n_or_lat = self._get_xy(row)
                 v1, v2 = self._display_values(e_or_lon, n_or_lat)
 
-                if valid_vnum:
-                    obj_num, vnum_str, type_str = meta.get((bi, ri), ("?", "?", "?"))
+                if (bi, ri) not in meta:
+                    obj_num, vnum_str, type_str = "—", "—", "—"
+                elif valid_vnum:
+                    obj_num, vnum_str, type_str = meta[(bi, ri)]
                 else:
                     obj_num, vnum_str, type_str = "?", "?", "?"
 
@@ -6190,6 +6237,22 @@ class ImportDialog(QDialog):
 
         self.preview.blockSignals(False)
 
+    def _update_minimum_points_note(self, wkb):
+        minimum = 0
+        if wkb in (_QgsWkbTypesType_LineString, _QgsWkbTypesType_MultiLineString):
+            minimum = 2
+        elif wkb in (_QgsWkbTypesType_Polygon, _QgsWkbTypesType_MultiPolygon):
+            minimum = 3
+        show = self._manual_entry and 0 < len(self.rows) < minimum
+        if show:
+            self.minimum_points_note.setText(
+                tr(
+                    "ImportDialog",
+                    "При заданном типе геометрии минимальное количество точек: {count}",
+                ).format(count=minimum)
+            )
+        self.minimum_points_note.setVisible(show)
+
     def eventFilter(self, obj, event):
         """Перехватывает правый клик и горячие клавиши в таблице превью.
 
@@ -6217,6 +6280,8 @@ class ImportDialog(QDialog):
 
         # Обработка горячих клавиш (только если таблица не пуста)
         if obj is self.preview and event.type() == QEvent.Type.KeyPress:
+            if self._is_spatial_input and event.key() == _QT_KEY_INSERT:
+                return True  # Пространственный предпросмотр не редактируется.
             if not self.data_blocks:
                 # Пустая таблица: Insert добавляет первую строку
                 if event.key() == _QT_KEY_INSERT:
@@ -6294,6 +6359,14 @@ class ImportDialog(QDialog):
         """
         ctx = "ImportDialog"
         menu = QMenu(self)
+
+        if self._is_spatial_input:
+            act_copy = menu.addAction(
+                _get_theme_icon("edit-copy"), tr(ctx, "Копировать")
+            )
+            if menu.exec(self.preview.viewport().mapToGlobal(pos)) == act_copy:
+                self._preview_copy()
+            return
 
         # --- Пустая таблица: только "Добавить строку" ---
         if not self.data_blocks:
@@ -6452,6 +6525,7 @@ class ImportDialog(QDialog):
         # В режиме ручного ввода пересчитываем результирующие колонки (→).
         if self._manual_entry:
             self._fill_preview()
+            self._focus_inserted_row(bi, ri, col)
         self._update_map_preview()
 
     def _preview_copy(self):
@@ -6653,8 +6727,8 @@ class ImportDialog(QDialog):
         self._prepare_manual_entry_mode()
         row = self._manual_entry_new_row()
         self.data_blocks.append([row])
-        self.rows = [r for b in self.data_blocks for r in b]
         self._rebuild_after_edit()
+        self._focus_inserted_row(0, 0, 2)
 
     def _preview_add_row_above(self, bi, ri):
         """Вставляет пустую строку ПЕРЕД указанной."""
@@ -6666,6 +6740,7 @@ class ImportDialog(QDialog):
             empty = [""] * n_cols
             self.data_blocks[bi].insert(ri, empty)
         self._rebuild_after_edit()
+        self._focus_inserted_row(bi, ri, 2 if self._manual_entry else 0)
 
     def _preview_add_row_below(self, bi, ri):
         """Вставляет пустую строку ПОСЛЕ указанной."""
@@ -6677,6 +6752,12 @@ class ImportDialog(QDialog):
             empty = [""] * n_cols
             self.data_blocks[bi].insert(ri + 1, empty)
         self._rebuild_after_edit()
+        self._focus_inserted_row(bi, ri + 1, 2 if self._manual_entry else 0)
+
+    def _focus_inserted_row(self, bi, ri, column):
+        if (bi, ri) in self._preview_map:
+            self.preview.setCurrentCell(self._preview_map.index((bi, ri)), column)
+            self.preview.setFocus()
 
     def _preview_move_rows(self, bi, block_rows, direction):
         """Перемещает строки вверх (-1) или вниз (+1).
@@ -7023,14 +7104,12 @@ class ImportDialog(QDialog):
             return
 
         # --- Добавление фичей ---
-        if existing_layer:
-            prov = main_layer.dataProvider()
-            prov.addFeatures(feats)
-            main_layer.updateExtents()
-            final_main = main_layer
-        else:
-            self._fill_layer(main_layer, feats)
-            final_main = main_layer
+        if not self._fill_layer(main_layer, feats):
+            _msg_critical(
+                self, tr(ctx, "Ошибка"), self._feature_write_error(main_layer)
+            )
+            return
+        final_main = main_layer
 
         if save_to_file:
             ok, err = self._save_layer_to_gpkg(main_layer, save_path, layer_name)
@@ -7065,12 +7144,13 @@ class ImportDialog(QDialog):
                 size=ds.get("num_label_size", 10),
             )
 
-        QgsProject.instance().addMapLayer(final_main)
-
         # --- Zoom к новым объектам ---
-        if not existing_layer and final_main.extent().isValid():
-            self.iface.mapCanvas().setExtent(final_main.extent())
-            self.iface.mapCanvas().refresh()
+        if not existing_layer or final_main is not main_layer:
+            QgsProject.instance().addMapLayer(final_main)
+        if not existing_layer:
+            self._zoom_to_imported_layer(final_main)
+        else:
+            final_main.triggerRepaint()
 
         # --- Слой вершин ---
         if need_vertex_layer and vertex_points:
@@ -7081,29 +7161,55 @@ class ImportDialog(QDialog):
                 f = QgsFeature(v_layer.fields())
                 f.setGeometry(QgsGeometry.fromPointXY(pt))
                 f.setAttributes([v_idx, v_idx])
-                v_feats.append(f)
-            self._fill_layer(v_layer, v_feats)
+            if self._fill_layer(v_layer, v_feats):
+                final_vertex = v_layer
+                if save_to_file:
+                    ok, err = self._save_layer_to_gpkg(v_layer, save_path, v_name)
+                    if ok:
+                        loaded = QgsVectorLayer(
+                            f"{save_path}|layername={v_name}", v_name, "ogr"
+                        )
+                        if loaded.isValid():
+                            final_vertex = loaded
+                    else:
+                        self.iface.messageBar().pushWarning(
+                            tr(ctx, "Ошибка сохранения"),
+                            tr(ctx, "Не удалось сохранить слой:\n{err}").format(
+                                err=err
+                            ),
+                        )
 
-            final_vertex = v_layer
-
-            if save_to_file:
-                ok, err = self._save_layer_to_gpkg(v_layer, save_path, v_name)
-                if ok:
-                    loaded = QgsVectorLayer(
-                        f"{save_path}|layername={v_name}", v_name, "ogr"
-                    )
-                    if loaded.isValid():
-                        final_vertex = loaded
-
-            if want_numbering:
-                _enable_number_labels(final_vertex)
-            QgsProject.instance().addMapLayer(final_vertex)
+                if want_numbering:
+                    _enable_number_labels(final_vertex)
+                QgsProject.instance().addMapLayer(final_vertex)
+            else:
+                self.iface.messageBar().pushWarning(
+                    tr(ctx, "Ошибка"), self._feature_write_error(v_layer)
+                )
 
         self.iface.messageBar().pushSuccess(
             tr(ctx, "Импорт"),
             tr(ctx, "Готово. Объектов: {count}").format(count=len(feats)),
         )
         self.accept()
+
+    def _zoom_to_imported_layer(self, layer):
+        canvas = self.iface.mapCanvas()
+        rect = layer.extent()
+        if rect.isNull() or not rect.isFinite():
+            return
+        target_crs = canvas.mapSettings().destinationCrs()
+        if layer.crs() != target_crs and target_crs.isValid():
+            transform = QgsCoordinateTransform(
+                layer.crs(), target_crs, QgsProject.instance()
+            )
+            try:
+                rect = transform.transformBoundingBox(rect)
+            except QgsCsException as e:
+                _log_ignored_exception(e, "приближение к импортированному слою")
+                return
+        if not rect.isNull() and rect.isFinite():
+            canvas.zoomToFeatureExtent(rect)
 
     def _import_spatial(self, layer_name):
         """Импортирует объекты из пространственного файла.
@@ -7144,6 +7250,7 @@ class ImportDialog(QDialog):
         crs = self.spatial_data[0]["layer"].crs()
         units = self._current_units()
         added = 0
+        errors = []
 
         ctx = "ImportDialog"
         suffix_map = {
@@ -7211,8 +7318,9 @@ class ImportDialog(QDialog):
 
             if not new_feats:
                 continue
-            op.addFeatures(new_feats)
-            out.updateExtents()
+            if not self._fill_layer(out, new_feats):
+                errors.append(self._feature_write_error(out))
+                continue
 
             ds = self.display_settings
             # Стиль полигона.
@@ -7237,18 +7345,29 @@ class ImportDialog(QDialog):
             # Сохранение в GeoPackage.
             final = out
             if save_to_file:
-                ok, _err = self._save_layer_to_gpkg(out, save_path, out_name)
+                ok, err = self._save_layer_to_gpkg(out, save_path, out_name)
                 if ok:
                     loaded = QgsVectorLayer(
                         f"{save_path}|layername={out_name}", out_name, "ogr"
                     )
                     if loaded.isValid():
                         final = loaded
+                else:
+                    errors.append(
+                        tr(ctx, "Не удалось сохранить слой:\n{err}").format(
+                            err=f"{out_name}: {err}"
+                        )
+                    )
+                    continue
 
             QgsProject.instance().addMapLayer(final)
             added += 1
 
+        if errors:
+            _msg_warning(self, tr(ctx, "Ошибка"), "\n".join(errors))
         if added == 0:
+            if errors:
+                return
             _msg_warning(
                 self,
                 tr(ctx, "Пусто"),
@@ -7364,8 +7483,15 @@ class ImportDialog(QDialog):
     def _fill_layer(self, layer, feats):
         """Пакетно добавляет объекты в слой и обновляет охват."""
         prov = layer.dataProvider()
-        prov.addFeatures(feats)
-        layer.updateExtents()
+        ok, _ = prov.addFeatures(feats, QgsFeatureSink.RollBackOnErrors)
+        if ok:
+            layer.updateExtents()
+        return ok
+
+    def _feature_write_error(self, layer):
+        return tr(
+            "ImportDialog", "Не удалось записать объекты в слой «{name}»."
+        ).format(name=layer.name())
 
     def _save_layer_to_gpkg(self, layer, path, layer_name):
         """Пишет слой в GeoPackage. Возвращает (успех, сообщение)."""

@@ -101,6 +101,10 @@
       <translation>Карта:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Толық қамту</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Анықтама</translation>
     </message>
@@ -705,6 +709,10 @@
       <translation>→ Периметр/ұзындық, м</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Бұл геометрия түрі үшін нүктелердің ең аз саны: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Жол қосу</translation>
     </message>
@@ -903,6 +911,10 @@
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Қосылған қабаттар: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Нысандарды «{name}» қабатына жазу мүмкін болмады.</translation>
     </message>
   </context>
   <context>

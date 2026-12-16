@@ -101,6 +101,10 @@
       <translation>Hartă:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Extindere completă</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Ajutor</translation>
     </message>
@@ -705,6 +709,10 @@ Exemple:
       <translation>→ Perimetru/lungime, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Numărul minim de puncte pentru acest tip de geometrie: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Adaugă rând</translation>
     </message>
@@ -903,6 +911,10 @@ Corectați datele sursă și încărcați din nou.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Straturi adăugate: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Nu s-au putut scrie obiectele în stratul „{name}”.</translation>
     </message>
   </context>
   <context>

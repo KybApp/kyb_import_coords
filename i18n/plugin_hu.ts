@@ -101,6 +101,10 @@
       <translation>Térkép:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Teljes kiterjedés</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Súgó</translation>
     </message>
@@ -705,6 +709,10 @@ Példák:
       <translation>→ Kerület/hossz, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Ehhez a geometriatípushoz szükséges pontok minimális száma: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Sor hozzáadása</translation>
     </message>
@@ -903,6 +911,10 @@ Javítsa a forrásadatokat, és töltse be újra.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Hozzáadott rétegek: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>Nem sikerült az elemeket a(z) „{name}” rétegbe írni.</translation>
     </message>
   </context>
   <context>

@@ -101,6 +101,10 @@
       <translation>지도:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>전체 범위</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>도움말</translation>
     </message>
@@ -705,6 +709,10 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>→ 둘레/길이, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>이 지오메트리 유형에 필요한 최소 점 개수: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>행 추가</translation>
     </message>
@@ -903,6 +911,10 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>추가된 레이어: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>‘{name}’ 레이어에 피처를 기록하지 못했습니다.</translation>
     </message>
   </context>
   <context>

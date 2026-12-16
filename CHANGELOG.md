@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0] - 2026-12-16
+### Added
+- The preview map has a Full Extent button to bring all preview objects back into view.
+- Manual entry shows the minimum number of rows needed for line and polygon geometry until enough rows are added.
+
+### Fixed
+- New layers no longer cause an error when the main map zooms to the imported objects.
+- Polygon and multipolygon rows are editable before a ring can be built, and empty or invalid coordinates no longer count as `(0, 0)` in preview calculations.
+- Import reports failed object writes and GeoPackage saves instead of treating them as successful.
+- Non-finite coordinates are rejected, and Insert cannot switch a spatial file preview into manual entry.
+- The saved vertex numbering mode is restored in the selected interface language.
+
 ## [0.23.4] - 2026-12-15
 ### Fixed
 - Delimiter change now re-parses all loaded text files after multi-file / ZIP loading (`_multi_sources` keeps raw texts and Excel blocks; `_reload_multi_sources_by_delimiter()`). Previously the table did not change because `_source_text` was empty for multi-file loads. Excel sources are kept as is.

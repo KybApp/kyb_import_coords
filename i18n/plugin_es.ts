@@ -101,6 +101,10 @@
       <translation>Mapa:</translation>
     </message>
     <message>
+      <source>Полный охват</source>
+      <translation>Extensión completa</translation>
+    </message>
+    <message>
       <source>Справка</source>
       <translation>Ayuda</translation>
     </message>
@@ -705,6 +709,10 @@ Ejemplos:
       <translation>→ Perímetro/longitud, m</translation>
     </message>
     <message>
+      <source>При заданном типе геометрии минимальное количество точек: {count}</source>
+      <translation>Número mínimo de puntos para este tipo de geometría: {count}</translation>
+    </message>
+    <message>
       <source>Добавить строку</source>
       <translation>Añadir fila</translation>
     </message>
@@ -903,6 +911,10 @@ Corrija los datos de origen y vuelva a cargar.</translation>
     <message>
       <source>Добавлено слоёв: {count}</source>
       <translation>Capas añadidas: {count}</translation>
+    </message>
+    <message>
+      <source>Не удалось записать объекты в слой «{name}».</source>
+      <translation>No se pudieron escribir las entidades en la capa «{name}».</translation>
     </message>
   </context>
   <context>
