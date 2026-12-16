@@ -265,6 +265,10 @@
       <translation>Nenhuma camada compatível disponível</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Verifique o tipo de geometria ou crie uma nova camada...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Atenção: os dados e o SRC selecionado não são coerentes quanto às unidades.
@@ -713,12 +717,12 @@ Exemplos:
       <translation>Número mínimo de pontos para este tipo de geometria: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Adicionar linha</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Copiar</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Adicionar linha</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Continuar a importação?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Verifique o SRC</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Nenhuma camada compatível com a geometria selecionada.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Nenhuma camada compatível disponível.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

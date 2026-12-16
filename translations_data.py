@@ -1,6 +1,23 @@
 """translations_data.py — объединённый словарь переводов KYB_import_coords."""
 
 TRANSLATIONS = {
+    "Проверьте тип геометрии или создайте новый слой...": {
+        "en": "Check the geometry type or create a new layer...",
+        "de": "Prüfen Sie den Geometrietyp oder erstellen Sie einen neuen Layer...",
+        "fr": "Vérifiez le type de géométrie ou créez une nouvelle couche...",
+        "es": "Compruebe el tipo de geometría o cree una capa nueva...",
+        "it": "Controlla il tipo di geometria o crea un nuovo layer...",
+        "zh": "请检查几何类型或新建图层...",
+        "kk": "Геометрия түрін тексеріңіз немесе жаңа қабат жасаңыз...",
+        "pt": "Verifique o tipo de geometria ou crie uma nova camada...",
+        "ja": "ジオメトリタイプを確認するか、新しいレイヤを作成してください...",
+        "ko": "지오메트리 유형을 확인하거나 새 레이어를 만드세요...",
+        "pl": "Sprawdź typ geometrii lub utwórz nową warstwę...",
+        "tr": "Geometri türünü kontrol edin veya yeni bir katman oluşturun...",
+        "nl": "Controleer het geometrietype of maak een nieuwe laag...",
+        "ro": "Verificați tipul de geometrie sau creați un strat nou...",
+        "hu": "Ellenőrizze a geometria típusát, vagy hozzon létre új réteget...",
+    },
     "Полный охват": {
         "en": "Full Extent",
         "de": "Volle Ausdehnung",

@@ -265,6 +265,10 @@
       <translation>Подходящий слой отсутствует</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Проверьте тип геометрии или создайте новый слой...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
@@ -713,12 +717,12 @@
       <translation>При заданном типе геометрии минимальное количество точек: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Добавить строку</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Копировать</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Добавить строку</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@
     <message>
       <source>Проверьте систему координат</source>
       <translation>Проверьте систему координат</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Нет слоёв, подходящих для выбранной геометрии.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Подходящий слой отсутствует.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

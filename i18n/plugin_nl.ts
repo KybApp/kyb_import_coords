@@ -265,6 +265,10 @@
       <translation>Geen compatibele laag beschikbaar</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Controleer het geometrietype of maak een nieuwe laag...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Waarschuwing: de gegevens en het gekozen CRS komen niet overeen in eenheden.
@@ -713,12 +717,12 @@ Voorbeelden:
       <translation>Minimumaantal punten voor dit geometrietype: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Rij toevoegen</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Kopiëren</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Rij toevoegen</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Doorgaan met importeren?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Controleer het CRS</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Geen lagen compatibel met de geselecteerde geometrie.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Geen compatibele laag beschikbaar.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

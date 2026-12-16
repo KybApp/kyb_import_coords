@@ -265,6 +265,10 @@
       <translation>No hay capa compatible disponible</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Compruebe el tipo de geometría o cree una capa nueva...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Advertencia: los datos y el SRC seleccionado no son coherentes en unidades.
@@ -713,12 +717,12 @@ Ejemplos:
       <translation>Número mínimo de puntos para este tipo de geometría: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Añadir fila</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Copiar</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Añadir fila</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Puede que el SRC seleccionado no sea adecuado.
     <message>
       <source>Проверьте систему координат</source>
       <translation>Compruebe el SRC</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>No hay capas compatibles con la geometría seleccionada.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>No hay capa compatible disponible.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

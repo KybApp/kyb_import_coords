@@ -2342,7 +2342,10 @@ class ImportDialog(QDialog):
         self.layer_name_edit.setEnabled(new_active)
         self.layer_combo_frame.setVisible(not new_active)
         self._clear_layer_name_error()
-        self._clear_existing_layer_error()
+        if new_active:
+            self._clear_existing_layer_error()
+        else:
+            self._refresh_existing_layers()
 
     def _on_existing_layer_changed(self):
         """Выбор существующего слоя из комбобокса."""
@@ -2426,8 +2429,15 @@ class ImportDialog(QDialog):
         self.layer_combo.setStyleSheet(ERROR_STYLE_COMBO)
 
     def _clear_existing_layer_error(self):
-        """Снимает красную подсветку с комбобокса существующего слоя."""
-        self.existing_layer_warning.setVisible(False)
+        """Снимает ошибку и показывает подсказку, если список пуст."""
+        no_compatible_layer = (
+            not self.rb_new_layer.isChecked() and self.layer_combo.currentData() is None
+        )
+        if no_compatible_layer:
+            self.existing_layer_warning.setText(
+                tr("ImportDialog", "Проверьте тип геометрии или создайте новый слой...")
+            )
+        self.existing_layer_warning.setVisible(no_compatible_layer)
         self.layer_combo.setStyleSheet("")
 
     def _clear_crs_error(self):
@@ -6957,14 +6967,12 @@ class ImportDialog(QDialog):
         if use_existing:
             idx = self.layer_combo.currentIndex()
             if idx < 0:
-                self._show_existing_layer_error(
-                    tr(ctx, "Нет слоёв, подходящих для выбранной геометрии.")
-                )
+                self._clear_existing_layer_error()
                 return
             layer_id = self.layer_combo.itemData(idx)
             if layer_id is None:
                 # Выбран текст-заглушка "Подходящий слой отсутствует"
-                self._show_existing_layer_error(tr(ctx, "Подходящий слой отсутствует."))
+                self._clear_existing_layer_error()
                 return
             existing_layer = QgsProject.instance().mapLayer(layer_id)
             if not existing_layer:

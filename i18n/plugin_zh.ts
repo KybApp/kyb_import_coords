@@ -265,6 +265,10 @@
       <translation>没有兼容的图层</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>请检查几何类型或新建图层...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ 警告：数据与所选坐标系单位不一致。
@@ -713,12 +717,12 @@
       <translation>此几何类型所需的最少点数：{count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>添加行</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>复制</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>添加行</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@
     <message>
       <source>Проверьте систему координат</source>
       <translation>检查坐标系</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>没有与所选几何兼容的图层。</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>没有兼容的图层。</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

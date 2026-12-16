@@ -265,6 +265,10 @@
       <translation>No compatible layer available</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Check the geometry type or create a new layer...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Warning: data and the selected CRS are not consistent in units.
@@ -713,12 +717,12 @@ Examples:
       <translation>Minimum number of points for this geometry type: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Add row</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Copy</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Add row</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Continue import?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Check the CRS</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>No layers compatible with the selected geometry.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>No compatible layer available.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

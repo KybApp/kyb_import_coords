@@ -265,6 +265,10 @@
       <translation>Uyumlu katman mevcut değil</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Geometri türünü kontrol edin veya yeni bir katman oluşturun...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Uyarı: veriler ile seçilen KRS'nin birimleri uyuşmuyor.
@@ -713,12 +717,12 @@ Her satırın bir nokta olduğu ve sütunların sayı içerdiği bir tablo bekle
       <translation>Bu geometri türü için gereken en az nokta sayısı: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Satır ekle</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Kopyala</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Satır ekle</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Seçilen KRS uygun olmayabilir.
     <message>
       <source>Проверьте систему координат</source>
       <translation>KRS'yi kontrol edin</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Seçilen geometri ile uyumlu katman yok.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Uyumlu katman mevcut değil.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

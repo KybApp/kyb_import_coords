@@ -265,6 +265,10 @@
       <translation>호환되는 레이어가 없습니다</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>지오메트리 유형을 확인하거나 새 레이어를 만드세요...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ 경고: 데이터와 선택한 좌표계의 단위가 일치하지 않습니다.
@@ -713,12 +717,12 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
       <translation>이 지오메트리 유형에 필요한 최소 점 개수: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>행 추가</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>복사</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>행 추가</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Excel/LibreOffice에서 파일을 열어 .csv로 저장하세요.</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>좌표계를 확인하세요</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>선택한 기하와 호환되는 레이어가 없습니다.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>호환되는 레이어가 없습니다.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

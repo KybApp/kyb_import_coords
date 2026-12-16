@@ -265,6 +265,10 @@
       <translation>Nincs kompatibilis réteg</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Ellenőrizze a geometria típusát, vagy hozzon létre új réteget...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Figyelem: az adatok és a kiválasztott koordináta-rendszer mértékegységei nem egyeznek.
@@ -713,12 +717,12 @@ Példák:
       <translation>Ehhez a geometriatípushoz szükséges pontok minimális száma: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Sor hozzáadása</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Másolás</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Sor hozzáadása</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Folytatja az importálást?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Ellenőrizze a koordináta-rendszert</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Nincsenek a kiválasztott geometriával kompatibilis rétegek.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Nincs kompatibilis réteg.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

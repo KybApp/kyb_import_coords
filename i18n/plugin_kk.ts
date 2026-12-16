@@ -265,6 +265,10 @@
       <translation>Сәйкес келетін қабат жоқ</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Геометрия түрін тексеріңіз немесе жаңа қабат жасаңыз...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Ескерту: деректер мен таңдалған КЖЖ бірліктері сәйкес емес.
@@ -713,12 +717,12 @@
       <translation>Бұл геометрия түрі үшін нүктелердің ең аз саны: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Жол қосу</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Көшіру</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Жол қосу</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@
     <message>
       <source>Проверьте систему координат</source>
       <translation>КЖЖ-ны тексеріңіз</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Таңдалған геометрияға сәйкес келетін қабаттар жоқ.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Сәйкес келетін қабат жоқ.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

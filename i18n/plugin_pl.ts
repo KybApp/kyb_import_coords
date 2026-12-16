@@ -265,6 +265,10 @@
       <translation>Brak dostępnej kompatybilnej warstwy</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Sprawdź typ geometrii lub utwórz nową warstwę...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Uwaga: dane i wybrany układ współrzędnych nie są zgodne co do jednostek.
@@ -713,12 +717,12 @@ Przykłady:
       <translation>Minimalna liczba punktów dla tego typu geometrii: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Dodaj wiersz</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Kopiuj</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Dodaj wiersz</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Kontynuować import?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Sprawdź układ współrzędnych</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Brak warstw zgodnych z wybraną geometrią.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Brak dostępnej kompatybilnej warstwy.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

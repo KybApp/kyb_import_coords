@@ -15,6 +15,7 @@ from qgis.core import (
     QgsFeature,
     QgsProject,
     QgsRectangle,
+    QgsVectorLayer,
 )
 from qgis.gui import QgsMapCanvas, QgsMessageBar
 from qgis.PyQt.QtCore import QPoint, Qt
@@ -111,6 +112,30 @@ class PreviewImportTest(unittest.TestCase):
                 self.assertFalse(self.ui.full_extent_button.isEnabled())
         self.select_geometry("Точка")
         self.assertTrue(self.ui.minimum_points_note.isHidden())
+
+    def test_existing_layer_hint(self):
+        layer = QgsVectorLayer("Point?crs=EPSG:4326", "points", "memory")
+        QgsProject.instance().addMapLayer(layer)
+        self.select_geometry("Полигон")
+        warning = self.ui.existing_layer_warning
+        self.assertTrue(warning.isHidden())
+
+        self.ui.rb_existing_layer.setChecked(True)
+        expected = dialog.tr(
+            "ImportDialog", "Проверьте тип геометрии или создайте новый слой..."
+        )
+        self.assertFalse(warning.isHidden())
+        self.assertEqual(warning.text(), expected)
+        self.ui.on_import()
+        self.assertEqual(warning.text(), expected)
+
+        self.select_geometry("Точка")
+        self.assertEqual(self.ui.layer_combo.currentData(), layer.id())
+        self.assertTrue(warning.isHidden())
+        self.select_geometry("Полигон")
+        self.assertFalse(warning.isHidden())
+        self.ui.rb_new_layer.setChecked(True)
+        self.assertTrue(warning.isHidden())
 
     def set_coordinates(self, pairs):
         for row, pair in enumerate(pairs):

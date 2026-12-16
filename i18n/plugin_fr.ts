@@ -265,6 +265,10 @@
       <translation>Aucune couche compatible disponible</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Vérifiez le type de géométrie ou créez une nouvelle couche...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Attention : les données et le SCR sélectionné ne sont pas cohérents en unités.
@@ -713,12 +717,12 @@ Exemples :
       <translation>Nombre minimal de points pour ce type de géométrie : {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Ajouter une ligne</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Copier</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Ajouter une ligne</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Poursuivre l'import ?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Vérifier le SCR</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Aucune couche compatible avec la géométrie sélectionnée.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Aucune couche compatible disponible.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

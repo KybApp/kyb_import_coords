@@ -265,6 +265,10 @@
       <translation>Niciun strat compatibil disponibil</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Verificați tipul de geometrie sau creați un strat nou...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Atenție: datele și SRC-ul selectat nu sunt coerente ca unități.
@@ -713,12 +717,12 @@ Exemple:
       <translation>Numărul minim de puncte pentru acest tip de geometrie: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Adaugă rând</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Copiere</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Adaugă rând</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Continuați importul?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>Verificați SRC-ul</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Niciun strat compatibil cu geometria selectată.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Niciun strat compatibil disponibil.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

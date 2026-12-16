@@ -265,6 +265,10 @@
       <translation>互換性のあるレイヤーがありません</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>ジオメトリタイプを確認するか、新しいレイヤを作成してください...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ 警告：データと選択したCRSの単位が一致していません。
@@ -713,12 +717,12 @@
       <translation>このジオメトリタイプに必要な最小点数：{count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>行を追加</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>コピー</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>行を追加</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@
     <message>
       <source>Проверьте систему координат</source>
       <translation>CRSを確認してください</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>選択されたジオメトリと互換性のあるレイヤーがありません。</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>互換性のあるレイヤーがありません。</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>

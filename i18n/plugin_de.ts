@@ -265,6 +265,10 @@
       <translation>Keine kompatible Ebene verfügbar</translation>
     </message>
     <message>
+      <source>Проверьте тип геометрии или создайте новый слой...</source>
+      <translation>Prüfen Sie den Geometrietyp oder erstellen Sie einen neuen Layer...</translation>
+    </message>
+    <message>
       <source>⚠ Внимание: данные и выбранная СК не согласованы по единицам.
 Возможно, выбрана неверная исходная СК. Проверьте выбор.</source>
       <translation>⚠ Warnung: Daten und ausgewähltes KBS sind in den Einheiten nicht konsistent.
@@ -713,12 +717,12 @@ Beispiele:
       <translation>Mindestanzahl an Punkten für diesen Geometrietyp: {count}</translation>
     </message>
     <message>
-      <source>Добавить строку</source>
-      <translation>Zeile hinzufügen</translation>
-    </message>
-    <message>
       <source>Копировать</source>
       <translation>Kopieren</translation>
+    </message>
+    <message>
+      <source>Добавить строку</source>
+      <translation>Zeile hinzufügen</translation>
     </message>
     <message>
       <source>Добавить строку выше</source>
@@ -783,14 +787,6 @@ Import fortsetzen?</translation>
     <message>
       <source>Проверьте систему координат</source>
       <translation>KBS prüfen</translation>
-    </message>
-    <message>
-      <source>Нет слоёв, подходящих для выбранной геометрии.</source>
-      <translation>Keine Ebenen kompatibel mit der ausgewählten Geometrie.</translation>
-    </message>
-    <message>
-      <source>Подходящий слой отсутствует.</source>
-      <translation>Keine kompatible Ebene verfügbar.</translation>
     </message>
     <message>
       <source>Выбранный слой не найден. Обновите список и выберите снова.</source>
